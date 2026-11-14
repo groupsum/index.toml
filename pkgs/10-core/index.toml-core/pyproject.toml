@@ -20,6 +20,9 @@ dependencies = [
 [project.urls]
 Repository = "https://github.com/groupsum/index.toml"
 
+[tool.uv]
+cache-keys = [{ file = "pyproject.toml" }, { file = "src/**/*" }]
+
 [tool.uv.sources]
 "index.toml-contracts" = { workspace = true }
 
