@@ -2,8 +2,8 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
-from groupsum_package_index import IndexFile, IndexValidationError
-from groupsum_package_index.cli import main
+from index_toml import IndexFile, IndexValidationError
+from index_toml.cli import main
 
 
 def test_file_crud_and_sorting(tmp_path):

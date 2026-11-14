@@ -31,7 +31,7 @@ jobs:
       - uses: astral-sh/setup-uv@v7
       - run: uv sync --locked --no-editable
       - run: uv run --locked --no-editable pytest
-      - run: uv run --locked --no-editable package-index validate
+      - run: uv run --locked --no-editable index-toml validate
       - run: uv build --all-packages
       - if: matrix.python == '3.14'
         run: |

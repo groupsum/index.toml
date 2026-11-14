@@ -1,5 +1,5 @@
 [project]
-name = "groupsum-package-index-workspace"
+name = "index.toml-workspace"
 version = "0.1.0"
 requires-python = ">=3.10,<3.16"
 
@@ -7,11 +7,11 @@ requires-python = ">=3.10,<3.16"
 package = false
 
 [tool.uv.workspace]
-members = ["pkgs/00-contracts/*", "pkgs/10-tooling/*"]
+members = ["pkgs/00-contracts/*", "pkgs/70-facade/*"]
 
 [dependency-groups]
 dev = [
-    "groupsum-package-index",
+    "index.toml",
     "pytest>=8",
 ]
 governance = [
@@ -22,7 +22,7 @@ governance = [
 governance = { requires-python = ">=3.10,<3.15" }
 
 [tool.uv.sources]
-groupsum-package-index = { workspace = true }
+"index.toml" = { workspace = true }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

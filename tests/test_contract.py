@@ -1,7 +1,7 @@
 from pathlib import Path
 
 import pytest
-from groupsum_package_index_contracts import IndexValidationError, load, loads, schema, validate
+from index_toml_contracts import IndexValidationError, load, loads, schema, validate
 from jsonschema import Draft202012Validator
 
 
@@ -28,8 +28,13 @@ def test_bundled_schema_and_repository_index():
     Draft202012Validator.check_schema(schema())
     path = Path(__file__).parents[1] / "pkgs/index.toml"
     index = load(path)
-    assert [layer["id"] for layer in index["layers"]] == ["contracts", "tooling"]
-    assert [package["layer"] for package in index["packages"]] == ["contracts", "tooling"]
+    assert [(layer["id"], layer["order"]) for layer in index["layers"]] == [
+        ("contracts", 0), ("facade", 70),
+    ]
+    assert [(package["id"], package["layer"]) for package in index["packages"]] == [
+        ("index.toml-contracts", "contracts"), ("index.toml", "facade"),
+    ]
+    assert all((path.parents[1] / package["path"]).is_dir() for package in index["packages"])
     validate(mixed())
 
 

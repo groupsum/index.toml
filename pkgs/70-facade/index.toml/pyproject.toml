@@ -1,7 +1,7 @@
 [project]
-name = "groupsum-package-index-contracts"
+name = "index.toml"
 version = "0.1.0"
-description = "Schema and validation for ecosystem-neutral package indexes"
+description = "Python API and CLI for ecosystem-neutral package indexes"
 readme = "README.md"
 requires-python = ">=3.10,<3.16"
 classifiers = [
@@ -13,12 +13,19 @@ classifiers = [
     "Programming Language :: Python :: 3.15",
 ]
 dependencies = [
-    "jsonschema>=4.22,<5",
-    "tomli>=2,<3; python_version < '3.11'",
+    "filelock>=3.16,<4",
+    "index.toml-contracts>=0.1.0,<0.2",
+    "tomlkit>=0.13,<1",
 ]
 
+[project.scripts]
+index-toml = "index_toml.cli:main"
+
 [project.urls]
-Repository = "https://github.com/groupsum/package-index"
+Repository = "https://github.com/groupsum/index.toml"
+
+[tool.uv.sources]
+"index.toml-contracts" = { workspace = true }
 
 [build-system]
 requires = ["uv_build>=0.9,<1"]

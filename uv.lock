@@ -8,9 +8,9 @@ resolution-markers = [
 
 [manifest]
 members = [
-    "groupsum-package-index",
-    "groupsum-package-index-contracts",
-    "groupsum-package-index-workspace",
+    "index-toml",
+    "index-toml-contracts",
+    "index-toml-workspace",
 ]
 
 [[package]]
@@ -53,26 +53,26 @@ wheels = [
 ]
 
 [[package]]
-name = "groupsum-package-index"
+name = "index-toml"
 version = "0.1.0"
-source = { editable = "pkgs/10-tooling/groupsum-package-index" }
+source = { editable = "pkgs/70-facade/index.toml" }
 dependencies = [
     { name = "filelock" },
-    { name = "groupsum-package-index-contracts" },
+    { name = "index-toml-contracts" },
     { name = "tomlkit" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "filelock", specifier = ">=3.16,<4" },
-    { name = "groupsum-package-index-contracts", editable = "pkgs/00-contracts/groupsum-package-index-contracts" },
+    { name = "index-toml-contracts", editable = "pkgs/00-contracts/index.toml-contracts" },
     { name = "tomlkit", specifier = ">=0.13,<1" },
 ]
 
 [[package]]
-name = "groupsum-package-index-contracts"
+name = "index-toml-contracts"
 version = "0.1.0"
-source = { editable = "pkgs/00-contracts/groupsum-package-index-contracts" }
+source = { editable = "pkgs/00-contracts/index.toml-contracts" }
 dependencies = [
     { name = "jsonschema" },
     { name = "tomli", marker = "python_full_version < '3.11'" },
@@ -85,13 +85,13 @@ requires-dist = [
 ]
 
 [[package]]
-name = "groupsum-package-index-workspace"
+name = "index-toml-workspace"
 version = "0.1.0"
 source = { virtual = "." }
 
 [package.dev-dependencies]
 dev = [
-    { name = "groupsum-package-index" },
+    { name = "index-toml" },
     { name = "pytest" },
 ]
 governance = [
@@ -105,7 +105,7 @@ governance = ">=3.10,<3.15"
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "groupsum-package-index", editable = "pkgs/10-tooling/groupsum-package-index" },
+    { name = "index-toml", editable = "pkgs/70-facade/index.toml" },
     { name = "pytest", specifier = ">=8" },
 ]
 governance = [{ name = "ssot-registry", marker = "python_full_version >= '3.10' and python_full_version < '3.15'", specifier = "==0.2.26" }]

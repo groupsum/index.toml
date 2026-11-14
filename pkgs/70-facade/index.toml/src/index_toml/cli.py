@@ -20,7 +20,7 @@ def _object(value: str) -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="package-index")
+    parser = argparse.ArgumentParser(prog="index-toml")
     parser.add_argument("--file", default="pkgs/index.toml")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("init")
@@ -56,7 +56,7 @@ def main(argv: list[str] | None = None) -> int:
                     method = getattr(index, f"{options.action}_{kind}")
                     result = method(options.id, **getattr(options, "fields", {}))
     except (OSError, ValueError, KeyError, TypeError, Timeout, TOMLKitError) as error:
-        parser.exit(1, f"package-index: {error}\n")
+        parser.exit(1, f"index-toml: {error}\n")
     if result is not None:
         print(json.dumps(result, indent=2, ensure_ascii=False))
     return 0

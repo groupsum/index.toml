@@ -6,23 +6,23 @@ order = 0
 description = "Portable schema and semantic validation contract."
 
 [[layers]]
-id = "tooling"
-order = 10
+id = "facade"
+order = 70
 description = "Python API and CLI for editing package indexes."
 
 [[packages]]
-id = "groupsum-package-index-contracts"
+id = "index.toml-contracts"
 layer = "contracts"
 order = 0
-path = "pkgs/00-contracts/groupsum-package-index-contracts"
+path = "pkgs/00-contracts/index.toml-contracts"
 ecosystem = "pypi"
-name = "groupsum-package-index-contracts"
+name = "index.toml-contracts"
 
 [[packages]]
-id = "groupsum-package-index"
-layer = "tooling"
+id = "index.toml"
+layer = "facade"
 order = 0
-path = "pkgs/10-tooling/groupsum-package-index"
+path = "pkgs/70-facade/index.toml"
 ecosystem = "pypi"
-name = "groupsum-package-index"
-dependencies = ["groupsum-package-index-contracts"]
+name = "index.toml"
+dependencies = ["index.toml-contracts"]

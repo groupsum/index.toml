@@ -6,7 +6,7 @@ from tempfile import NamedTemporaryFile
 
 import tomlkit
 from filelock import FileLock
-from groupsum_package_index_contracts import IndexValidationError, load, loads
+from index_toml_contracts import IndexValidationError, load, loads
 
 __all__ = ["IndexFile", "IndexValidationError", "load", "loads"]
 
