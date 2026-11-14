@@ -1,12 +1,17 @@
 """Portable package index schema and validation."""
 
 import json
-import tomllib
+import sys
 from graphlib import CycleError, TopologicalSorter
 from importlib.resources import files
 from pathlib import Path
 
 from jsonschema import Draft202012Validator, validators
+
+if sys.version_info >= (3, 11):
+    import tomllib
+else:
+    import tomli as tomllib
 
 
 class IndexValidationError(ValueError):

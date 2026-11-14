@@ -5,6 +5,8 @@ Use one lowercase `index.toml` to describe a repository's package layers, their 
 - [Layer 00 contracts](pkgs/00-contracts/groupsum-package-index-contracts) ships the versioned schema and Python contract validator.
 - [Layer 10 tooling](pkgs/10-tooling/groupsum-package-index) ships the Python API and CLI.
 
+Both distributions support CPython 3.10 through 3.15.
+
 ## Version 1 contract
 
 An index is UTF-8 TOML with integer `schema_version = 1`, a `layers` array, and a `packages` array. TOML arrays of tables and inline tables both represent records. Use `layers = []` or `packages = []` when empty. The [JSON Schema](pkgs/00-contracts/groupsum-package-index-contracts/src/groupsum_package_index_contracts/index-v1.schema.json) defines record shape and accepted fields.
@@ -45,8 +47,8 @@ Use `update` to patch a record by ID. JSON `null` removes an optional field. IDs
 uv sync --locked
 uv run pytest
 uv run package-index validate
-uv run ssot validate .
-uv run ssot test run . --ids tst:package-index.contract tst:package-index.tooling
+uv run --python 3.14 --group governance ssot validate .
+uv run --python 3.14 --group governance ssot test run . --ids tst:package-index.contract tst:package-index.tooling
 uv build --all-packages
 ```
 

@@ -10,9 +10,16 @@ permissions:
 
 jobs:
   validate:
+    name: Python ${{ matrix.python }}
     runs-on:
       group: shortlived
       labels: [self-hosted, Linux, X64]
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
+    env:
+      UV_PYTHON: ${{ matrix.python }}
     steps:
       - name: Verify short-lived runner
         shell: bash
@@ -22,8 +29,11 @@ jobs:
           printf 'Runner: %s (%s)\n' "$RUNNER_NAME" "$RUNNER_ARCH"
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v7
-      - run: uv sync --locked --python 3.11
-      - run: uv run --locked ssot test run . --ids tst:package-index.contract tst:package-index.tooling
-      - run: uv run --locked package-index validate
-      - run: uv run --locked ssot validate .
+      - run: uv sync --locked --no-editable
+      - run: uv run --locked --no-editable pytest
+      - run: uv run --locked --no-editable package-index validate
       - run: uv build --all-packages
+      - if: matrix.python == '3.14'
+        run: |
+          uv run --locked --group governance ssot validate .
+          uv run --locked --group governance ssot test run . --ids tst:package-index.contract tst:package-index.tooling

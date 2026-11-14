@@ -1,4 +1,3 @@
-import tomllib
 from pathlib import Path
 
 import pytest
@@ -28,7 +27,9 @@ def mixed():
 def test_bundled_schema_and_repository_index():
     Draft202012Validator.check_schema(schema())
     path = Path(__file__).parents[1] / "pkgs/index.toml"
-    assert load(path) == tomllib.loads(path.read_text(encoding="utf-8"))
+    index = load(path)
+    assert [layer["id"] for layer in index["layers"]] == ["contracts", "tooling"]
+    assert [package["layer"] for package in index["packages"]] == ["contracts", "tooling"]
     validate(mixed())
 
 
