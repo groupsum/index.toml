@@ -1,0 +1,5 @@
+Command: uv run --locked pytest -q tests/test_workspace_check.py
+Result: passed
+Scope: tests/test_workspace_check.py
+......                                                                   [100%]
+6 passed in 3.36s

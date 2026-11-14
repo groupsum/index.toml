@@ -11,6 +11,11 @@ order = 10
 description = "File-backed package index editing."
 
 [[layers]]
+id = "adapters"
+order = 20
+description = "Read-only workspace manifest discovery."
+
+[[layers]]
 id = "cli"
 order = 60
 description = "Command-line interface for package index operations."
@@ -38,13 +43,40 @@ name = "index.toml-core"
 dependencies = ["index.toml-contracts"]
 
 [[packages]]
+id = "index.toml-adapter-cargo"
+layer = "adapters"
+order = 0
+path = "pkgs/20-adapters/index.toml-adapter-cargo"
+ecosystem = "pypi"
+name = "index.toml-adapter-cargo"
+dependencies = ["index.toml-contracts"]
+
+[[packages]]
+id = "index.toml-adapter-pnpm"
+layer = "adapters"
+order = 0
+path = "pkgs/20-adapters/index.toml-adapter-pnpm"
+ecosystem = "pypi"
+name = "index.toml-adapter-pnpm"
+dependencies = ["index.toml-contracts"]
+
+[[packages]]
+id = "index.toml-adapter-python"
+layer = "adapters"
+order = 0
+path = "pkgs/20-adapters/index.toml-adapter-python"
+ecosystem = "pypi"
+name = "index.toml-adapter-python"
+dependencies = ["index.toml-contracts"]
+
+[[packages]]
 id = "index.toml-cli"
 layer = "cli"
 order = 0
 path = "pkgs/60-cli/index.toml-cli"
 ecosystem = "pypi"
 name = "index.toml-cli"
-dependencies = ["index.toml-core"]
+dependencies = ["index.toml-adapter-cargo", "index.toml-adapter-pnpm", "index.toml-adapter-python", "index.toml-core"]
 
 [[packages]]
 id = "index.toml"

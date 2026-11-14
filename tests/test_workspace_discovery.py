@@ -1,8 +1,5 @@
 import pytest
 
-pytestmark = pytest.mark.planned_index_feature
-
-
 @pytest.mark.parametrize("adapter", ["python", "cargo", "pnpm"])
 def test_discovers_only_selected_members_and_local_edges(mixed_workspace, adapter):
     root, index, cli = mixed_workspace

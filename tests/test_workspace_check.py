@@ -1,10 +1,5 @@
 import json
 
-import pytest
-
-pytestmark = pytest.mark.planned_index_feature
-
-
 def test_check_reports_drift_deterministically(mixed_workspace):
     root, index, cli = mixed_workspace
     index.update_package("python-shared", path="python/old")
@@ -21,6 +16,11 @@ def test_check_reports_drift_deterministically(mixed_workspace):
     assert result.returncode == 1
     report = json.loads(result.stdout)
     assert report["adapter"] == "python"
+    assert not report["ok"]
+    assert {row["code"] for row in report["differences"]} == {
+        "dependency_mismatch", "identity_mismatch", "missing_index_record",
+        "missing_workspace_member", "path_mismatch",
+    }
     assert report == json.loads(cli(*args, "--format", "json").stdout)
     for identifier in ("python-app", "python-shared", "python-removed", "extra"):
         assert identifier in result.stdout

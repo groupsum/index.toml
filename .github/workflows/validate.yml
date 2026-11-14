@@ -33,8 +33,10 @@ jobs:
       - run: uv run --locked --no-editable pytest
       - run: uv run --locked --no-editable index-toml validate
       - run: uv run --locked --no-editable index-toml-cli validate
+      - run: uv run --locked --no-editable index-toml check --workspace-root . --adapter python
       - run: uv build --all-packages
       - if: matrix.python == '3.14'
         run: |
           uv run --locked --group governance ssot validate .
           uv run --locked --group governance ssot test run . --ids tst:package-index.contract tst:package-index.tooling
+          uv run --locked --group governance ssot test run . --ids tst:package-index.workspace-adapter-contract tst:package-index.workspace-adapter-python tst:package-index.workspace-adapter-cargo tst:package-index.workspace-adapter-pnpm tst:package-index.workspace-discovery tst:package-index.workspace-check tst:package-index.workspace-reconciliation-robustness

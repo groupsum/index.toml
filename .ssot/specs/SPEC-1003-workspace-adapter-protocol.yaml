@@ -1,0 +1,21 @@
+schema_version: "0.8.0"
+kind: "spec"
+id: "spc:1003"
+number: 1003
+slug: "workspace-adapter-protocol"
+title: "Workspace adapter protocol and discovery"
+status: "accepted"
+origin: "repo-local"
+decision_date: null
+tags: []
+summary: "A workspace adapter declares its name and ecosystem, normalizes package names, and discovers a workspace from an explicit root path. It returns immutable records for members, local dependencies, and diagnostics. Member and edge paths are relative to the selected root. Members include the declared and normalized identity and source manifest. Edges identify source and target member paths, category, source manifest, declaration, and condition when present. Discovery reads manifests without executing package code. Python/uv uses workspace membership, exclusions and explicit local sources and retains extras and dependency groups. Cargo uses workspace membership, exclusions, eligible implicit path members, inherited dependency declarations, and target-specific categories. pnpm uses declared include and exclude patterns, the root package, and explicit workspace, file, and link directory references. Dependencies without an explicit local source are outside the graph. Invalid manifests and unresolved explicit workspace references produce diagnostics. Snapshot ordering is deterministic."
+supersedes: []
+superseded_by: []
+status_notes: []
+references: []
+body: |-
+  A workspace adapter declares its name and ecosystem, normalizes package names, and discovers a workspace from an explicit root path. It returns immutable records for members, local dependencies, and diagnostics. Member and edge paths are relative to the selected root. Members include the declared and normalized identity and source manifest. Edges identify source and target member paths, category, source manifest, declaration, and condition when present. Discovery reads manifests without executing package code. Python/uv uses workspace membership, exclusions and explicit local sources and retains extras and dependency groups. Cargo uses workspace membership, exclusions, eligible implicit path members, inherited dependency declarations, and target-specific categories. pnpm uses declared include and exclude patterns, the root package, and explicit workspace, file, and link directory references. Dependencies without an explicit local source are outside the graph. Invalid manifests and unresolved explicit workspace references produce diagnostics. Snapshot ordering is deterministic.
+spec_kind: "normative"
+adr_ids:
+  - "adr:1001"
+  - "adr:1002"

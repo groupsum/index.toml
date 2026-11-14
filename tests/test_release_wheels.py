@@ -13,8 +13,9 @@ def test_release_candidate_wheels(request, tmp_path, mixed_workspace):
     wheels = sorted(wheel_dir.glob("*.whl"))
     assert {wheel.name.split("-", 1)[0] for wheel in wheels} == {
         "index_toml", "index_toml_cli", "index_toml_contracts", "index_toml_core",
+        "index_toml_adapter_python", "index_toml_adapter_cargo", "index_toml_adapter_pnpm",
     }
-    assert len(wheels) == 4, "Supply one wheel per distribution from the same release candidate"
+    assert len(wheels) == 7, "Supply one wheel per distribution from the same release candidate"
     assert len({wheel.name.split("-")[1] for wheel in wheels}) == 1
     uv = shutil.which("uv")
     assert uv, "uv is required to install the release candidate"

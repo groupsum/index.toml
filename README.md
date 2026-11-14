@@ -4,10 +4,11 @@ Use one lowercase `index.toml` to describe a repository's package layers, their 
 
 - [Layer 00 contracts](pkgs/00-contracts/index.toml-contracts) ships the versioned schema and Python contract validator.
 - [Layer 10 core](pkgs/10-core/index.toml-core) implements file-backed reading and editing.
+- [Layer 20 adapters](pkgs/20-adapters) discovers Python/uv, Cargo, and pnpm workspaces through a shared protocol.
 - [Layer 60 CLI](pkgs/60-cli/index.toml-cli) implements the command-line interface and exposes the standalone `index-toml-cli` command.
 - [Layer 70 facade](pkgs/70-facade/index.toml) exports the public Python API and the `index-toml` command.
 
-All four distributions support CPython 3.10 through 3.15.
+All seven distributions support CPython 3.10 through 3.15.
 
 ## Schema version 1.0.0
 
@@ -26,6 +27,7 @@ Optional `dependencies` names other package IDs in the same index. By default, a
 ```sh
 uv sync --locked
 uv run index-toml validate
+uv run index-toml check --workspace-root . --adapter python --format json
 uv run index-toml layer list
 uv run index-toml package get index.toml
 uv run index-toml --file sandbox/index.toml init
@@ -56,12 +58,23 @@ uv run --python 3.14 --group governance ssot test run . --ids tst:package-index.
 uv build --all-packages
 ```
 
-The [SSOT registry](.ssot/registry.json) links architecture decisions, specifications, features, and tests. The facade installs the CLI and core, and the core installs the contracts.
+The [SSOT registry](.ssot/registry.json) links architecture decisions, specifications, features, and tests. The facade installs the CLI and core. The CLI installs the three built-in adapters. Core and the adapters share the contracts package.
+
+Run `check` to compare the index with a workspace without editing files. The
+selected workspace root is the base for repository-relative paths. Choose
+`python`, `cargo`, or `pnpm` with `--adapter`. Use `--format json` for stable
+diagnostic codes and expected and actual values. Exit status 1 indicates drift
+or a discovery failure. Exit status 2 indicates invalid CLI usage.
+
+Discovery reads workspace manifests and resolves declared local references.
+Registry dependencies with no explicit local source are outside that graph.
+The Python adapter indexes workspace packages and omits a uv workspace root
+marked `package = false`.
 
 Run the acceptance tests for schema 1.1.0 and the planned workspace commands with
 `uv run --locked pytest --planned-index-features`. These tests exercise the
 target behavior and fail until the corresponding feature is implemented.
-For the release smoke test, build all four wheels into one directory and run
+For the release smoke test, build all seven wheels into one directory and run
 `uv run --locked pytest --planned-index-features --release-wheel-dir dist tests/test_release_wheels.py`.
 The smoke test installs the candidate wheels in a fresh environment and exercises
 both installed commands.

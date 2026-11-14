@@ -2,11 +2,16 @@
 
 import argparse
 import json
+from dataclasses import asdict
+from pathlib import Path
 
 from filelock import Timeout
 from tomlkit.exceptions import TOMLKitError
 
 from index_toml_core import IndexFile
+from index_toml_core.workspace import check_workspace
+
+from .adapters import ADAPTERS
 
 
 def _object(value: str) -> dict:
@@ -26,6 +31,10 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser("init")
     commands.add_parser("validate")
     commands.add_parser("show")
+    check = commands.add_parser("check", help="compare the index with workspace manifests")
+    check.add_argument("--workspace-root", required=True, type=Path)
+    check.add_argument("--adapter", required=True, choices=sorted(ADAPTERS))
+    check.add_argument("--format", choices=("text", "json"), default="text")
     for kind in ("layer", "package"):
         actions = commands.add_parser(kind).add_subparsers(dest="action", required=True)
         listing = actions.add_parser("list")
@@ -49,6 +58,25 @@ def main(argv: list[str] | None = None) -> int:
                 result = {"valid": True}
             case "show":
                 result = index.read()
+            case "check":
+                report = check_workspace(index, options.workspace_root, ADAPTERS[options.adapter]())
+                if options.format == "json":
+                    print(json.dumps({
+                        "adapter": report.adapter, "ecosystem": report.ecosystem,
+                        "ok": report.ok,
+                        "differences": [asdict(item) for item in report.differences],
+                        "diagnostics": [asdict(item) for item in report.diagnostics],
+                    }, indent=2, ensure_ascii=False))
+                elif report.ok:
+                    print(f"{report.adapter}: workspace matches the index")
+                else:
+                    for item in report.diagnostics:
+                        print(f"{item.code} {item.manifest}: {item.message}")
+                    for item in report.differences:
+                        location = item.manifest or item.actual or item.expected or ""
+                        print(f"{item.code} {item.package_id or item.identity} ({location}) "
+                              f"expected={item.expected!r} actual={item.actual!r}")
+                return 0 if report.ok else 1
             case kind:
                 if options.action == "list":
                     result = index.list_layers() if kind == "layer" else index.list_packages(options.layer)

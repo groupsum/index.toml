@@ -21,6 +21,9 @@ body: |-
   Synchronization may propose updates to discovered membership, names, paths, and dependency edges. Preserve existing stable IDs, layer assignments, explicit order, policy, groups, and metadata. Derive order only when the selected strategy authorizes it. A new member with no layer assignment and a potential removal must be surfaced for explicit resolution. A plan with ambiguities or unresolved decisions must not write. Scope comparison and updates to the selected workspace so an adapter cannot remove another ecosystem's records.
   
   Acceptance requires fixtures for Python/uv, Cargo, and pnpm, plus one mixed-ecosystem repository. Exercise scoped names, overlapping distribution names in different ecosystems, declared exclusions, stale paths and edges, dependency categories, deterministic repeat runs, and preview and write behavior. Repository-specific policy and cutover parity are verified by adopting repositories.
+  
+  SPEC-1003 governs discovery. Core reconciles only indexed packages in the selected ecosystem. Use exact path and normalized identity first, then an unambiguous path or identity match. Conflicting matches and multiple index records claiming a member produce ambiguity. Compare local edges as sets of stable index IDs, and retain category and source declaration in the comparison result. Report differences in deterministic order.
 spec_kind: "normative"
 adr_ids:
   - "adr:1002"
+  - "adr:1001"

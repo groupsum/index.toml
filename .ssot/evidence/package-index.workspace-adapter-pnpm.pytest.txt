@@ -1,0 +1,5 @@
+Command: uv run --locked pytest -q tests/test_workspace_adapter_pnpm.py
+Result: passed
+Scope: tests/test_workspace_adapter_pnpm.py
+.                                                                        [100%]
+1 passed in 0.06s

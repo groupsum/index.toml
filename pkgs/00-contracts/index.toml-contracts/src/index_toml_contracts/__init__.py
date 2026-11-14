@@ -8,6 +8,14 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator, validators
 
+from .workspace import (
+    WorkspaceAdapter as WorkspaceAdapter,
+    WorkspaceDependency as WorkspaceDependency,
+    WorkspaceDiagnostic as WorkspaceDiagnostic,
+    WorkspaceMember as WorkspaceMember,
+    WorkspaceSnapshot as WorkspaceSnapshot,
+)
+
 if sys.version_info >= (3, 11):
     import tomllib
 else:
@@ -16,6 +24,11 @@ else:
 
 class IndexValidationError(ValueError):
     """The document violates the index contract."""
+
+
+def read_workspace_toml(path: Path) -> dict:
+    """Decode a workspace manifest without applying the package index schema."""
+    return tomllib.loads(path.read_bytes().decode("utf-8"))
 
 
 def schema() -> dict:

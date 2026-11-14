@@ -16,4 +16,6 @@ references: []
 body: |-
   Layer 00 ships index.toml-contracts, including versioned schemas and validation of the declared graph. Layer 10 ships index.toml-core, the file editor and the planned schema upgrade, workspace comparison, and synchronization operations. Workspace discovery stays outside the portable contract validator.
   
-  Layer 60 ships index.toml-cli and exposes index-toml-cli. Layer 70 ships index.toml, re-exports the public Python API, and forwards index-toml to the same CLI implementation. Both entry points expose the same operations and preserve existing argument behavior. The planned commands and API extensions are specified in SPEC-1001. All four distributions retain their uv-compatible packaging and CPython 3.10 through 3.15 support.
+  Layer 60 ships index.toml-cli and exposes index-toml-cli. Layer 70 ships index.toml, re-exports the public Python API, and forwards index-toml to the same CLI implementation. Both entry points expose the same operations and preserve existing argument behavior. The planned commands and API extensions are specified in SPEC-1001. All seven distributions retain their uv-compatible packaging and CPython 3.10 through 3.15 support.
+  
+  Layer 20 ships independently installable Python/uv, Cargo, and pnpm workspace adapters. Layer 00 owns the shared structural WorkspaceAdapter protocol and snapshot records. Core accepts any implementation of the protocol. The CLI selects the built-in adapters, and the facade exposes check_workspace.

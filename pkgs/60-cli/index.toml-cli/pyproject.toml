@@ -13,6 +13,9 @@ classifiers = [
 ]
 dependencies = [
     "filelock>=3.16,<4",
+    "index.toml-adapter-cargo>=0.1.0,<0.2",
+    "index.toml-adapter-pnpm>=0.1.0,<0.2",
+    "index.toml-adapter-python>=0.1.0,<0.2",
     "index.toml-core>=0.1.0,<0.2",
     "tomlkit>=0.13,<1",
 ]
@@ -23,7 +26,13 @@ index-toml-cli = "index_toml_cli.cli:main"
 [project.urls]
 Repository = "https://github.com/groupsum/index.toml"
 
+[tool.uv]
+cache-keys = [{ file = "pyproject.toml" }, { file = "src/**/*" }]
+
 [tool.uv.sources]
+"index.toml-adapter-cargo" = { workspace = true }
+"index.toml-adapter-pnpm" = { workspace = true }
+"index.toml-adapter-python" = { workspace = true }
 "index.toml-core" = { workspace = true }
 
 [build-system]

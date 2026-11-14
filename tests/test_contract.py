@@ -30,11 +30,14 @@ def test_bundled_schema_and_repository_index():
     index = load(path)
     assert index["schema_version"] == "1.0.0"
     assert [(layer["id"], layer["order"]) for layer in index["layers"]] == [
-        ("contracts", 0), ("core", 10), ("cli", 60), ("facade", 70),
+        ("contracts", 0), ("core", 10), ("adapters", 20), ("cli", 60), ("facade", 70),
     ]
     assert [(package["id"], package["layer"]) for package in index["packages"]] == [
         ("index.toml-contracts", "contracts"),
         ("index.toml-core", "core"),
+        ("index.toml-adapter-cargo", "adapters"),
+        ("index.toml-adapter-pnpm", "adapters"),
+        ("index.toml-adapter-python", "adapters"),
         ("index.toml-cli", "cli"),
         ("index.toml", "facade"),
     ]

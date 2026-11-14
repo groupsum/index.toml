@@ -23,6 +23,9 @@ index-toml = "index_toml.cli:main"
 [project.urls]
 Repository = "https://github.com/groupsum/index.toml"
 
+[tool.uv]
+cache-keys = [{ file = "pyproject.toml" }, { file = "README.md" }, { file = "src/**/*" }]
+
 [tool.uv.sources]
 "index.toml-cli" = { workspace = true }
 "index.toml-core" = { workspace = true }
