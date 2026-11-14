@@ -42,12 +42,15 @@ class IndexFile:
             candidate = document.as_string()
             loads(candidate)
         if write:
-            with self._lock:
-                if self.path.read_bytes() != original:
-                    raise IndexValidationError("Index changed while planning the upgrade")
-                if changed:
-                    self._write(candidate)
+            self._apply_if_current(original, candidate if changed else source)
         return {"from": current, "to": target, "changed": changed, "written": changed and write}
+
+    def _apply_if_current(self, original: bytes, candidate: str) -> None:
+        with self._lock:
+            if self.path.read_bytes() != original:
+                raise IndexValidationError("Index changed while planning the update")
+            if candidate.encode("utf-8") != original:
+                self._write(candidate)
 
     def list_layers(self) -> list[dict]:
         return sorted(self.read()["layers"], key=lambda record: record["order"])

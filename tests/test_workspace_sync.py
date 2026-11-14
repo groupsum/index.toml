@@ -1,9 +1,6 @@
 import pytest
 from index_toml.cli import main
 
-pytestmark = pytest.mark.planned_index_feature
-
-
 def test_sync_preview_apply_and_repeat(mixed_workspace):
     root, index, cli = mixed_workspace
     upgrade = cli("upgrade", "--to", "1.1.0", "--write")
@@ -42,6 +39,49 @@ def test_sync_preview_apply_and_repeat(mixed_workspace):
     applied_bytes = index.path.read_bytes()
     assert cli(*args, "--write").returncode == 0
     assert index.path.read_bytes() == applied_bytes
+
+
+@pytest.mark.parametrize("adapter", ["cargo", "pnpm"])
+def test_sync_updates_other_builtin_adapters(mixed_workspace, adapter):
+    root, index, cli = mixed_workspace
+    index.update_package(f"{adapter}-shared", path=f"{adapter}/old")
+    args = ("sync", "--workspace-root", str(root), "--adapter", adapter, "--format", "json")
+    assert cli(*args).returncode == 0
+    assert index.get_package(f"{adapter}-shared")["path"] == f"{adapter}/old"
+    assert cli(*args, "--write").returncode == 0
+    assert index.get_package(f"{adapter}-shared")["path"] in {"rust/shared", "web/shared"}
+
+
+def test_cargo_sync_respects_production_dependency_projection(mixed_workspace):
+    root, index, cli = mixed_workspace
+    manifest = root / "rust/app/Cargo.toml"
+    manifest.write_text(manifest.read_text(encoding="utf-8").replace(
+        "[build-dependencies]", "[dev-dependencies]",
+    ), encoding="utf-8")
+    args = ("sync", "--workspace-root", str(root), "--adapter", "cargo")
+    assert cli(*args, "--write", "--dependency-category", "typo").returncode == 1
+    assert index.get_package("cargo-app")["dependencies"] == ["cargo-shared"]
+    result = cli(*args, "--write", "--dependency-category", "dependencies",
+                 "--dependency-category", "build-dependencies")
+    assert result.returncode == 0, result.stderr
+    assert index.get_package("cargo-app")["dependencies"] == []
+    assert cli(*args, "--write").returncode == 0
+    assert index.get_package("cargo-app")["dependencies"] == ["cargo-shared"]
+
+
+def test_sync_recalculates_dependency_depth(mixed_workspace):
+    root, index, cli = mixed_workspace
+    index.upgrade("1.1.0", write=True)
+    index.update_layer("base", order_strategy="dependency_depth")
+    manifest = root / "rust/app/Cargo.toml"
+    manifest.write_text(manifest.read_text(encoding="utf-8").replace(
+        "[build-dependencies]", "[dev-dependencies]",
+    ), encoding="utf-8")
+    result = cli("sync", "--workspace-root", str(root), "--adapter", "cargo",
+                 "--dependency-category", "build-dependencies", "--write")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert index.get_package("cargo-app")["order"] == 0
+    assert index.get_package("python-app")["order"] == 1
 
 
 @pytest.mark.parametrize("drift", ["unassigned-addition", "possible-removal", "ambiguous-match"])
