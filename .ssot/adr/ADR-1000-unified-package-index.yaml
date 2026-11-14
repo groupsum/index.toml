@@ -8,10 +8,14 @@ status: "accepted"
 origin: "repo-local"
 decision_date: null
 tags: []
-summary: "Use one lowercase index.toml per repository. It records stable package IDs, repository-relative locations, layer membership, layer order, package order, and dependency policy. Use Semantic Versioning 2.0.0 strings for the document schema, starting at 1.0.0. This repository keeps its index at pkgs/index.toml."
+summary: "Use one lowercase index.toml per repository. The canonical location is pkgs/index.toml, and indexed paths are relative to the repository root. Each repository chooses its own layer identifiers, numbers, and physical layout."
 supersedes: []
 superseded_by: []
 status_notes: []
 references: []
 body: |-
-  Use one lowercase index.toml per repository. It records stable package IDs, repository-relative locations, layer membership, layer order, package order, and dependency policy. Use Semantic Versioning 2.0.0 strings for the document schema, starting at 1.0.0. This repository keeps its index at pkgs/index.toml.
+  Use one lowercase index.toml per repository. The canonical location is pkgs/index.toml, and indexed paths are relative to the repository root. Each repository chooses its own layer identifiers, numbers, and physical layout.
+  
+  Use Semantic Versioning 2.0.0 strings for document schemas. Version 1.0.0 is the baseline and remains supported. Plan 1.1.0 as an additive schema revision. A reader selects the schema by the exact declared version and rejects unsupported versions. Normal edits preserve the document version. An explicit upgrade previews changes and requires an explicit write request to replace the document.
+  
+  The shared package index records stable package IDs, paths, layer membership, order, and dependency policy. Artifact indexing is outside this decision. The 1.1.0 requirements are implementation targets.

@@ -1,0 +1,26 @@
+schema_version: "0.8.0"
+kind: "spec"
+id: "spc:1002"
+number: 1002
+slug: "workspace-discovery-and-reconciliation"
+title: "Workspace discovery and reconciliation"
+status: "accepted"
+origin: "repo-local"
+decision_date: null
+tags: []
+summary: "The initial adapters are Python/uv, Cargo, and pnpm. Read selected workspace membership and package manifests without executing package code or changing the workspace. Honor each ecosystem's declared workspace membership and exclusions. Normalize names using ecosystem rules, preserve npm scopes, and use manifest paths and explicit local references to resolve dependencies to stable index IDs. Keep dependency categories available for policy checks. Do not infer a local edge solely from an ambiguous name."
+supersedes: []
+superseded_by: []
+status_notes: []
+references: []
+body: |-
+  The initial adapters are Python/uv, Cargo, and pnpm. Read selected workspace membership and package manifests without executing package code or changing the workspace. Honor each ecosystem's declared workspace membership and exclusions. Normalize names using ecosystem rules, preserve npm scopes, and use manifest paths and explicit local references to resolve dependencies to stable index IDs. Keep dependency categories available for policy checks. Do not infer a local edge solely from an ambiguous name.
+  
+  Compare membership, normalized repository-relative paths, distribution identity, and declared local dependency edges. Report missing index records, indexed members missing from the workspace, stale paths, identity mismatches, ambiguous matches, and edge differences. Identify the ecosystem and source manifest in diagnostics. Ordering and diagnostics must be deterministic for equivalent inputs.
+  
+  Synchronization may propose updates to discovered membership, names, paths, and dependency edges. Preserve existing stable IDs, layer assignments, explicit order, policy, groups, and metadata. Derive order only when the selected strategy authorizes it. A new member with no layer assignment and a potential removal must be surfaced for explicit resolution. A plan with ambiguities or unresolved decisions must not write. Scope comparison and updates to the selected workspace so an adapter cannot remove another ecosystem's records.
+  
+  Acceptance requires fixtures for Python/uv, Cargo, and pnpm, plus one mixed-ecosystem repository. Exercise scoped names, overlapping distribution names in different ecosystems, declared exclusions, stale paths and edges, dependency categories, deterministic repeat runs, and preview and write behavior. Repository-specific policy and cutover parity are verified by adopting repositories.
+spec_kind: "normative"
+adr_ids:
+  - "adr:1002"

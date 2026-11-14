@@ -1,0 +1,21 @@
+schema_version: "0.8.0"
+kind: "adr"
+id: "adr:1002"
+number: 1002
+slug: "index-and-workspace-authority"
+title: "Define the authority of the index and workspace manifests"
+status: "accepted"
+origin: "repo-local"
+decision_date: null
+tags: []
+summary: "The index owns architectural intent: stable package IDs, layer assignments, package and layer order, group membership, policy, and exceptions. Workspace configuration and package manifests own build membership, distribution identity and location, and declared dependencies. Indexed copies of workspace facts are checked against those sources."
+supersedes: []
+superseded_by: []
+status_notes: []
+references: []
+body: |-
+  The index owns architectural intent: stable package IDs, layer assignments, package and layer order, group membership, policy, and exceptions. Workspace configuration and package manifests own build membership, distribution identity and location, and declared dependencies. Indexed copies of workspace facts are checked against those sources.
+  
+  Repository verification compares the index with the selected workspaces and reports disagreements. Synchronization can propose additions and changes to discoverable facts. It previews by default and applies only a validated plan after an explicit write request. Existing architectural choices and manual overrides are preserved. Ambiguous identity, unassigned new packages, and possible removals require explicit resolution.
+  
+  Adapters implement ecosystem-specific discovery and identity resolution. Repository-specific adoption and enforcement decisions are governed in the repository that adopts the format.
