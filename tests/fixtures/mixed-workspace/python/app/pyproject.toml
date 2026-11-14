@@ -1,0 +1,7 @@
+[project]
+name = "py-app"
+version = "0.1.0"
+dependencies = ["Shared"]
+
+[tool.uv.sources]
+shared = { workspace = true }

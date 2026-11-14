@@ -60,6 +60,19 @@ def test_rejects_unsupported_schema_versions(version):
         loads(f'schema_version = "{version}"\nlayers = []\npackages = []')
 
 
+@pytest.mark.parametrize(("record", "field", "value"), [
+    ("index", "metadata", {"example": {"owner": "platform"}}),
+    ("layer", "same_layer_dependencies", "allowed"),
+    ("package", "order_source", "explicit"),
+])
+def test_v1_rejects_v1_1_fields(record, field, value):
+    index = mixed()
+    records = {"index": index, "layer": index["layers"][0], "package": index["packages"][0]}
+    records[record][field] = value
+    with pytest.raises(IndexValidationError, match=field):
+        validate(index)
+
+
 @pytest.mark.parametrize("path", ["../pkg", "/pkg", "D:/pkg", r"a\b", "a//b", "a/./b", "a/"])
 def test_rejects_invalid_paths(path):
     index = mixed()

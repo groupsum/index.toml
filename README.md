@@ -57,3 +57,11 @@ uv build --all-packages
 ```
 
 The [SSOT registry](.ssot/registry.json) links architecture decisions, specifications, features, and tests. The facade installs the CLI and core, and the core installs the contracts.
+
+Run the acceptance tests for schema 1.1.0 and the planned workspace commands with
+`uv run --locked pytest --planned-index-features`. These tests exercise the
+target behavior and fail until the corresponding feature is implemented.
+For the release smoke test, build all four wheels into one directory and run
+`uv run --locked pytest --planned-index-features --release-wheel-dir dist tests/test_release_wheels.py`.
+The smoke test installs the candidate wheels in a fresh environment and exercises
+both installed commands.

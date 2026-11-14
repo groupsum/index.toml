@@ -53,20 +53,29 @@ def test_invalid_mutations_leave_original_bytes(tmp_path):
         index.get_package("missing")
 
 
-def test_array_of_tables_edits_preserve_unrelated_comments(tmp_path):
+@pytest.mark.parametrize("version", [
+    "1.0.0", pytest.param("1.1.0", marks=pytest.mark.planned_index_feature),
+])
+def test_array_of_tables_edits_preserve_unrelated_comments(tmp_path, version):
     index = IndexFile(tmp_path / "index.toml")
     index.path.write_text(
-        '# Index header\nschema_version = "1.0.0"\npackages = []\n\n'
+        f'# Index header\nschema_version = "{version}"\npackages = []\n\n'
         '[[layers]]\nid = "base" # Keep this\norder = 0\n',
         encoding="utf-8",
     )
     index.add_layer("app", order=10)
     index.update_layer("app", description="new")
+    index.add_package("app", layer="app", order=0, path="pkgs/app", description="Keep")
+    index.update_package("app", order=2)
+    assert index.get_package("app")["description"] == "Keep"
+    assert index.read()["schema_version"] == version
     text = index.path.read_text(encoding="utf-8")
     assert "# Index header" in text and '# Keep this' in text
+    index.delete_package("app")
     index.delete_layer("app")
     index.delete_layer("base")
     assert index.list_layers() == []
+    assert index.read()["schema_version"] == version
 
 
 def test_cooperating_writers_preserve_records(tmp_path):
