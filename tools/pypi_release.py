@@ -22,7 +22,7 @@ PROJECTS = (
     "index-toml-contracts", "index-toml-core", "index-toml-adapter-python",
     "index-toml-adapter-cargo", "index-toml-adapter-pnpm", "index-toml-cli", "index-toml",
 )
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 REQUIRES_PYTHON = ">=3.10,<3.16"
 INVENTORY = "inventory.json"
 CONTRACTS = {"index-toml-contracts"}
@@ -138,7 +138,7 @@ def smoke(scripts):
     subprocess.run([
         scripts / "python", "-c",
         "from importlib.metadata import version; import sys; "
-        "assert all(version(name) == '0.2.0' for name in sys.argv[1:])",
+        "assert all(version(name) == '0.3.0' for name in sys.argv[1:])",
         *PROJECTS,
     ], check=True, cwd=scripts)
     with tempfile.TemporaryDirectory() as directory:
@@ -150,6 +150,13 @@ def smoke(scripts):
         ], check=True)
         for command in ("index-toml", "index-toml-cli"):
             subprocess.run([scripts / command, "--file", index, "validate"], check=True)
+            sync = subprocess.run([
+                scripts / command, "--file", index, "sync", "--workspace-root",
+                fixture, "--adapter", "python", "--format", "json",
+            ], text=True, check=False, capture_output=True)
+            report = json.loads(sync.stdout)
+            if sync.returncode != 1 or report["diagnostics"] or not report["blockers"]:
+                raise ValueError(f"Expected unresolved membership from {command}: {report}")
             for adapter in ("python", "cargo", "pnpm"):
                 result = subprocess.run([
                     scripts / command, "--file", index, "check", "--workspace-root",

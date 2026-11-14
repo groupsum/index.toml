@@ -43,3 +43,5 @@ def test_release_candidate_wheels(request, tmp_path, mixed_workspace, upgrade):
         run(command, "--file", index.path, "validate")
         for adapter in ("python", "cargo", "pnpm"):
             run(command, "--file", index.path, "check", "--workspace-root", root, "--adapter", adapter)
+            run(command, "--file", index.path, "sync", "--workspace-root", root, "--adapter", adapter)
+            run(command, "--file", index.path, "sync", "--workspace-root", root, "--adapter", adapter, "--write")

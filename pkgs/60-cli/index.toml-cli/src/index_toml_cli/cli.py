@@ -10,7 +10,7 @@ from filelock import Timeout
 from tomlkit.exceptions import TOMLKitError
 
 from index_toml_core import IndexFile
-from index_toml_core.workspace import check_workspace
+from index_toml_core.workspace import check_workspace, sync_workspace
 
 from .adapters import ADAPTERS
 
@@ -45,6 +45,12 @@ def main(argv: list[str] | None = None) -> int:
     check.add_argument("--workspace-root", required=True, type=Path)
     check.add_argument("--adapter", required=True, choices=sorted(ADAPTERS))
     check.add_argument("--format", choices=("text", "json"), default="text")
+    sync = commands.add_parser("sync", help="preview updates to existing workspace records")
+    sync.add_argument("--workspace-root", required=True, type=Path)
+    sync.add_argument("--adapter", required=True, choices=sorted(ADAPTERS))
+    sync.add_argument("--format", choices=("text", "json"), default="text")
+    sync.add_argument("--dependency-category", action="append", metavar="CATEGORY")
+    sync.add_argument("--write", action="store_true")
     for kind in ("layer", "package"):
         actions = commands.add_parser(kind).add_subparsers(dest="action", required=True)
         listing = actions.add_parser("list")
@@ -70,6 +76,25 @@ def main(argv: list[str] | None = None) -> int:
                 result = index.read()
             case "upgrade":
                 result = index.upgrade(options.to, write=options.write)
+            case "sync":
+                report = sync_workspace(
+                    index, options.workspace_root, ADAPTERS[options.adapter](), write=options.write,
+                    dependency_categories=(
+                        frozenset(options.dependency_category) if options.dependency_category else None
+                    ),
+                )
+                if options.format == "json":
+                    print(json.dumps({"ok": report.ok, **asdict(report)}, indent=2))
+                else:
+                    for item in (*report.changes, *report.blockers):
+                        print(f"{item.code} {item.package_id or item.identity}: {item.expected!r} -> {item.actual!r}")
+                    for item in report.diagnostics:
+                        print(f"{item.code} {item.manifest}: {item.message}")
+                    if report.ok:
+                        print("Applied workspace updates" if report.written else (
+                            "Preview of workspace updates" if report.changes else "Workspace matches the index"
+                        ))
+                return 0 if report.ok else 1
             case "check":
                 report = check_workspace(index, options.workspace_root, ADAPTERS[options.adapter]())
                 if options.format == "json":

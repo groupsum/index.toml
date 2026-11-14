@@ -78,7 +78,15 @@ Registry dependencies with no explicit local source are outside that graph.
 The Python adapter indexes workspace packages and omits a uv workspace root
 marked `package = false`.
 
-Run the acceptance tests for planned workspace commands with
+Preview updates to matching packages with `index-toml sync --workspace-root . --adapter python`.
+Add `--write` to apply the plan. Package additions, removals, and identity
+changes require review. Use the repeatable `--dependency-category` flag to
+select the dependency categories represented by the index. For a Cargo index
+that tracks production edges, pass `--dependency-category dependencies
+--dependency-category build-dependencies`. The default includes every category
+reported by the selected adapter.
+
+Run the workspace reconciliation tests with
 `uv run --locked pytest --planned-index-features`. These tests exercise the
 target behavior and fail until the corresponding feature is implemented.
 For the release smoke test, build all seven wheels into one directory and run

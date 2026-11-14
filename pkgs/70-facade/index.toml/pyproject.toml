@@ -1,6 +1,6 @@
 [project]
 name = "index.toml"
-version = "0.2.0"
+version = "0.3.0"
 description = "Python API and CLI for ecosystem-neutral package indexes"
 readme = "README.md"
 requires-python = ">=3.10,<3.16"
@@ -13,8 +13,8 @@ classifiers = [
     "Programming Language :: Python :: 3.15",
 ]
 dependencies = [
-    "index.toml-cli>=0.2.0,<0.3",
-    "index.toml-core>=0.2.0,<0.3",
+    "index.toml-cli>=0.3.0,<0.4",
+    "index.toml-core>=0.3.0,<0.4",
 ]
 
 [project.scripts]

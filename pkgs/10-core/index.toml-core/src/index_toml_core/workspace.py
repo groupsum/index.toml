@@ -2,10 +2,13 @@
 
 from collections import defaultdict
 from dataclasses import dataclass
+from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
 
+import tomlkit
+from index_toml_contracts import IndexValidationError, loads
 from index_toml_contracts.workspace import (
-    WorkspaceAdapter, WorkspaceDependency, WorkspaceDiagnostic, WorkspaceMember,
+    WorkspaceAdapter, WorkspaceDependency, WorkspaceDiagnostic, WorkspaceMember, WorkspaceSnapshot,
 )
 
 from . import IndexFile
@@ -17,8 +20,8 @@ class WorkspaceDifference:
     package_id: str | None = None
     identity: str | None = None
     manifest: str | None = None
-    expected: str | tuple[str, ...] | None = None
-    actual: str | tuple[str, ...] | None = None
+    expected: str | int | tuple[str, ...] | None = None
+    actual: str | int | tuple[str, ...] | None = None
 
 
 @dataclass(frozen=True)
@@ -37,8 +40,10 @@ class WorkspaceCheck:
 
 def check_workspace(index: IndexFile, root: Path, adapter: WorkspaceAdapter) -> WorkspaceCheck:
     """Read the index and compare it with the selected workspace without writing."""
-    document = index.read()
-    snapshot = adapter.discover(root.resolve())
+    return _compare(index.read(), adapter, adapter.discover(root.resolve()))
+
+
+def _compare(document: dict, adapter: WorkspaceAdapter, snapshot: WorkspaceSnapshot) -> WorkspaceCheck:
     if snapshot.diagnostics:
         diagnostics = sorted(snapshot.diagnostics, key=lambda item: (item.manifest, item.code, item.message))
         return WorkspaceCheck(adapter.name, adapter.ecosystem, (), (), tuple(diagnostics))
@@ -127,3 +132,113 @@ def check_workspace(index: IndexFile, root: Path, adapter: WorkspaceAdapter) -> 
     return WorkspaceCheck(
         adapter.name, adapter.ecosystem, tuple(sorted(matches.items())), tuple(differences), (), dependencies,
     )
+
+
+@dataclass(frozen=True)
+class WorkspaceSync:
+    changes: tuple[WorkspaceDifference, ...]
+    blockers: tuple[WorkspaceDifference, ...]
+    diagnostics: tuple[WorkspaceDiagnostic, ...]
+    written: bool = False
+
+    @property
+    def ok(self) -> bool:
+        return not (self.blockers or self.diagnostics)
+
+
+def sync_workspace(
+    index: IndexFile, root: Path, adapter: WorkspaceAdapter, *,
+    write: bool = False, dependency_categories: frozenset[str] | None = None,
+) -> WorkspaceSync:
+    """Reconcile existing records against one adapter's dependency projection."""
+    original = index.path.read_bytes()
+    source = original.decode("utf-8")
+    document = loads(source)
+    root = root.resolve()
+    _validate_dependency_categories(adapter.name, dependency_categories)
+
+    def discover():
+        snapshot = adapter.discover(root)
+        if dependency_categories is None:
+            return snapshot
+        return WorkspaceSnapshot(
+            snapshot.members,
+            tuple(edge for edge in snapshot.dependencies if edge.category in dependency_categories),
+            snapshot.diagnostics,
+        )
+
+    snapshot = discover()
+    comparison = _compare(document, adapter, snapshot)
+    editable = {"path_mismatch": "path", "dependency_mismatch": "dependencies"}
+    blockers = tuple(item for item in comparison.differences if item.code not in editable)
+    changes = tuple(item for item in comparison.differences if item.code in editable)
+    if blockers or comparison.diagnostics:
+        return WorkspaceSync(changes, blockers, comparison.diagnostics)
+
+    edited = tomlkit.parse(source)
+    packages = {record["id"]: record for record in edited["packages"]}
+    for change in changes:
+        package = packages[change.package_id]
+        field = editable[change.code]
+        if field == "dependencies":
+            old_edges = list(package.get(field, []))
+            retained = [target for target in old_edges if target not in change.expected or target in change.actual]
+            package[field] = retained + [target for target in change.actual if target not in retained]
+        else:
+            package[field] = change.actual
+    try:
+        if changes:
+            changes += _update_dependency_depths(edited, adapter.ecosystem)
+        candidate = edited.as_string() if changes else source
+        loads(candidate)
+    except IndexValidationError as error:
+        diagnostic = WorkspaceDiagnostic("invalid_sync_candidate", index.path.name, str(error))
+        return WorkspaceSync(changes, (), (diagnostic,))
+    if write:
+        if discover() != snapshot:
+            raise IndexValidationError("Workspace changed while planning the sync")
+        index._apply_if_current(original, candidate)
+    return WorkspaceSync(changes, (), (), written=write and bool(changes))
+
+
+def _update_dependency_depths(document, ecosystem: str) -> tuple[WorkspaceDifference, ...]:
+    derived = {layer["id"] for layer in document["layers"] if layer.get("order_strategy") == "dependency_depth"}
+    packages = {record["id"]: record for record in document["packages"]}
+    graph = {
+        identifier: sorted(target for target in record.get("dependencies", [])
+                           if packages[target]["layer"] == record["layer"])
+        for identifier, record in packages.items() if record["layer"] in derived
+    }
+    changes = []
+    try:
+        for identifier in TopologicalSorter(graph).static_order():
+            record = packages[identifier]
+            if record.get("ecosystem") != ecosystem:
+                continue
+            order = max((packages[parent]["order"] for parent in graph[identifier]), default=-1) + 1
+            if order != record["order"]:
+                changes.append(WorkspaceDifference(
+                    "derived_order_mismatch", package_id=identifier,
+                    expected=int(record["order"]), actual=int(order),
+                ))
+                record["order"] = order
+    except CycleError as error:
+        raise IndexValidationError("Sync would introduce a same-layer dependency cycle") from error
+    return tuple(sorted(changes, key=lambda change: change.package_id))
+
+
+def _validate_dependency_categories(adapter: str, categories: frozenset[str] | None) -> None:
+    fixed = {
+        "cargo": {"dependencies", "build-dependencies", "dev-dependencies"},
+        "pnpm": {"dependencies", "devDependencies", "optionalDependencies", "peerDependencies"},
+        "python": {"runtime", "uv:dev"},
+    }.get(adapter)
+    if categories is None or fixed is None:
+        return
+    unknown = {
+        category for category in categories - fixed
+        if not (adapter == "python" and category.partition(":")[0] in {"extra", "group"}
+                and category.partition(":")[2])
+    }
+    if unknown:
+        raise IndexValidationError(f"Unknown dependency categories for {adapter}: {', '.join(sorted(unknown))}")
