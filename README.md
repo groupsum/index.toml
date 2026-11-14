@@ -75,6 +75,6 @@ Run the acceptance tests for schema 1.1.0 and the planned workspace commands wit
 `uv run --locked pytest --planned-index-features`. These tests exercise the
 target behavior and fail until the corresponding feature is implemented.
 For the release smoke test, build all seven wheels into one directory and run
-`uv run --locked pytest --planned-index-features --release-wheel-dir dist tests/test_release_wheels.py`.
+`uv run --locked pytest --release-wheel-dir dist tests/test_release_wheels.py`.
 The smoke test installs the candidate wheels in a fresh environment and exercises
 both installed commands.
