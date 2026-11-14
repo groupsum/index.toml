@@ -8,10 +8,10 @@ status: "accepted"
 origin: "repo-local"
 decision_date: null
 tags: []
-summary: "Use one lowercase index.toml per repository. It records stable package IDs, repository-relative locations, layer membership, layer order, package order, and dependency policy in a versioned ecosystem-neutral document. This repository keeps its index at pkgs/index.toml."
+summary: "Use one lowercase index.toml per repository. It records stable package IDs, repository-relative locations, layer membership, layer order, package order, and dependency policy. Use Semantic Versioning 2.0.0 strings for the document schema, starting at 1.0.0. This repository keeps its index at pkgs/index.toml."
 supersedes: []
 superseded_by: []
 status_notes: []
 references: []
 body: |-
-  Use one lowercase index.toml per repository. It records stable package IDs, repository-relative locations, layer membership, layer order, package order, and dependency policy in a versioned ecosystem-neutral document. This repository keeps its index at pkgs/index.toml.
+  Use one lowercase index.toml per repository. It records stable package IDs, repository-relative locations, layer membership, layer order, package order, and dependency policy. Use Semantic Versioning 2.0.0 strings for the document schema, starting at 1.0.0. This repository keeps its index at pkgs/index.toml.

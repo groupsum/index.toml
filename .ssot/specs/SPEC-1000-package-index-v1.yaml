@@ -8,13 +8,13 @@ status: "accepted"
 origin: "repo-local"
 decision_date: null
 tags: []
-summary: "The index is UTF-8 TOML. The layer-00 index-v1.schema.json defines decoded structure. The version 1 contract in README.md defines IDs, ordering, repository-relative paths, dependency policy, exceptions, and cycle rejection. Ecosystem labels are optional and open-ended. Contract tests cover mixed ecosystems and invalid documents."
+summary: "An index is UTF-8 TOML and declares schema_version as a Semantic Versioning 2.0.0 string. The initial schema version is 1.0.0. The initializer emits 1.0.0 and the validator accepts exactly that version. Unsupported versions and integer version markers are invalid. The layer-00 index-v1.schema.json defines the decoded structure. README.md defines IDs, ordering, repository-relative paths, dependency policy, exceptions, and cycle rejection. Ecosystem labels are optional and open-ended."
 supersedes: []
 superseded_by: []
 status_notes: []
 references: []
 body: |-
-  The index is UTF-8 TOML. The layer-00 index-v1.schema.json defines decoded structure. The version 1 contract in README.md defines IDs, ordering, repository-relative paths, dependency policy, exceptions, and cycle rejection. Ecosystem labels are optional and open-ended. Contract tests cover mixed ecosystems and invalid documents.
+  An index is UTF-8 TOML and declares schema_version as a Semantic Versioning 2.0.0 string. The initial schema version is 1.0.0. The initializer emits 1.0.0 and the validator accepts exactly that version. Unsupported versions and integer version markers are invalid. The layer-00 index-v1.schema.json defines the decoded structure. README.md defines IDs, ordering, repository-relative paths, dependency policy, exceptions, and cycle rejection. Ecosystem labels are optional and open-ended.
 spec_kind: "normative"
 adr_ids:
   - "adr:1000"

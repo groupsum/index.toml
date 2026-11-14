@@ -9,9 +9,11 @@ Use one lowercase `index.toml` to describe a repository's package layers, their 
 
 All four distributions support CPython 3.10 through 3.15.
 
-## Version 1 contract
+## Schema version 1.0.0
 
-An index is UTF-8 TOML with integer `schema_version = 1`, a `layers` array, and a `packages` array. TOML arrays of tables and inline tables both represent records. Use `layers = []` or `packages = []` when empty. The [JSON Schema](pkgs/00-contracts/index.toml-contracts/src/index_toml_contracts/index-v1.schema.json) defines record shape and accepted fields.
+An index is UTF-8 TOML with `schema_version = "1.0.0"`, a `layers` array, and a `packages` array. The schema version is a [SemVer](https://semver.org/spec/v2.0.0.html) string. The validator currently accepts exactly `1.0.0`.
+
+TOML arrays of tables and inline tables both represent records. Use `layers = []` or `packages = []` when empty. The [JSON Schema](pkgs/00-contracts/index.toml-contracts/src/index_toml_contracts/index-v1.schema.json) defines record shape and accepted fields.
 
 Each layer has a stable `id` and a unique nonnegative integer `order`. Each package has a repository-unique `id`, a layer ID, an explicit nonnegative integer `order` within that layer, and a repository-relative `path`. The path uses forward slashes and normalized segments. Use `.` for a package at the repository root. Validation checks path syntax without resolving filesystem contents. Independent packages may share an order or path. The CLI lists packages by layer order, package order, then package ID.
 

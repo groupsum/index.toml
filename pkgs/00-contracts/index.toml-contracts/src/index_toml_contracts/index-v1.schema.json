@@ -1,11 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Package index v1",
+  "title": "Package index 1.0.0",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "layers", "packages"],
   "properties": {
-    "schema_version": {"type": "integer", "const": 1},
+    "schema_version": {"type": "string", "const": "1.0.0"},
     "layers": {
       "type": "array",
       "items": {"$ref": "#/$defs/layer"}

@@ -7,7 +7,7 @@ from jsonschema import Draft202012Validator
 
 def mixed():
     return {
-        "schema_version": 1,
+        "schema_version": "1.0.0",
         "layers": [{"id": "base", "order": 0}, {"id": "app", "order": 10}],
         "packages": [
             {"id": "rust", "layer": "base", "order": 0, "path": "crates/core", "ecosystem": "cargo"},
@@ -28,6 +28,7 @@ def test_bundled_schema_and_repository_index():
     Draft202012Validator.check_schema(schema())
     path = Path(__file__).parents[1] / "pkgs/index.toml"
     index = load(path)
+    assert index["schema_version"] == "1.0.0"
     assert [(layer["id"], layer["order"]) for layer in index["layers"]] == [
         ("contracts", 0), ("core", 10), ("cli", 60), ("facade", 70),
     ]
@@ -42,15 +43,21 @@ def test_bundled_schema_and_repository_index():
 
 
 @pytest.mark.parametrize("text", [
-    "schema_version = 1\nlayers = [\n",
-    "schema_version = 2\nlayers = []\npackages = []",
+    'schema_version = "1.0.0"\nlayers = [\n',
+    "schema_version = 1\nlayers = []\npackages = []",
     "schema_version = 1.0\nlayers = []\npackages = []",
     "schema_version = true\nlayers = []\npackages = []",
-    "schema_version = 1\nlayers = []",
+    'schema_version = "1.0.0"\nlayers = []',
 ])
 def test_rejects_invalid_document(text):
     with pytest.raises(IndexValidationError):
         loads(text)
+
+
+@pytest.mark.parametrize("version", ["1", "1.0", "01.0.0", "1.0.0-rc.1", "1.0.1", "2.0.0"])
+def test_rejects_unsupported_schema_versions(version):
+    with pytest.raises(IndexValidationError, match=r"\$\.schema_version"):
+        loads(f'schema_version = "{version}"\nlayers = []\npackages = []')
 
 
 @pytest.mark.parametrize("path", ["../pkg", "/pkg", "D:/pkg", r"a\b", "a//b", "a/./b", "a/"])

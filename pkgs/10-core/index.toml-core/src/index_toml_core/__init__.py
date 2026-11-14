@@ -6,7 +6,7 @@ from tempfile import NamedTemporaryFile
 
 import tomlkit
 from filelock import FileLock
-from index_toml_contracts import IndexValidationError, load, loads
+from index_toml_contracts import SCHEMA_VERSION, IndexValidationError, load, loads
 
 __all__ = ["IndexFile", "IndexValidationError", "load", "loads"]
 
@@ -23,7 +23,7 @@ class IndexFile:
         with self._lock:
             if self.path.exists():
                 raise FileExistsError(self.path)
-            self._write("schema_version = 1\nlayers = []\npackages = []\n")
+            self._write(f'schema_version = "{SCHEMA_VERSION}"\nlayers = []\npackages = []\n')
 
     def read(self) -> dict:
         return load(self.path)

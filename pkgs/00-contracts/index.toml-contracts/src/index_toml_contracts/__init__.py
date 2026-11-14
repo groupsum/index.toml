@@ -33,6 +33,7 @@ _TomlValidator = validators.extend(
     ),
 )
 _validator = _TomlValidator(schema())
+SCHEMA_VERSION = _validator.schema["properties"]["schema_version"]["const"]
 
 
 def _by_id(records: list[dict], kind: str) -> dict[str, dict]:

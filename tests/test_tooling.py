@@ -29,7 +29,7 @@ def test_file_crud_and_sorting(tmp_path):
     index.delete_package("zulu")
     index.delete_layer("app")
     index.delete_layer("base")
-    assert index.read() == {"schema_version": 1, "layers": [], "packages": []}
+    assert index.read() == {"schema_version": "1.0.0", "layers": [], "packages": []}
 
 
 def test_invalid_mutations_leave_original_bytes(tmp_path):
@@ -56,7 +56,7 @@ def test_invalid_mutations_leave_original_bytes(tmp_path):
 def test_array_of_tables_edits_preserve_unrelated_comments(tmp_path):
     index = IndexFile(tmp_path / "index.toml")
     index.path.write_text(
-        '# Index header\nschema_version = 1\npackages = []\n\n'
+        '# Index header\nschema_version = "1.0.0"\npackages = []\n\n'
         '[[layers]]\nid = "base" # Keep this\norder = 0\n',
         encoding="utf-8",
     )
