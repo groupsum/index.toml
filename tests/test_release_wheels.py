@@ -5,10 +5,13 @@ import sys
 
 import pytest
 
-pytestmark = [pytest.mark.planned_index_feature, pytest.mark.release_wheels]
+pytestmark = pytest.mark.release_wheels
 
 
-def test_release_candidate_wheels(request, tmp_path, mixed_workspace):
+@pytest.mark.parametrize("upgrade", [
+    False, pytest.param(True, marks=pytest.mark.planned_index_feature),
+])
+def test_release_candidate_wheels(request, tmp_path, mixed_workspace, upgrade):
     wheel_dir = request.config.getoption("--release-wheel-dir").resolve()
     wheels = sorted(wheel_dir.glob("*.whl"))
     assert {wheel.name.split("-", 1)[0] for wheel in wheels} == {
@@ -36,7 +39,8 @@ def test_release_candidate_wheels(request, tmp_path, mixed_workspace):
     facade = shutil.which("index-toml", path=str(scripts))
     standalone = shutil.which("index-toml-cli", path=str(scripts))
     assert facade and standalone
-    run(facade, "--file", index.path, "upgrade", "--to", "1.1.0", "--write")
+    if upgrade:
+        run(facade, "--file", index.path, "upgrade", "--to", "1.1.0", "--write")
     for command in (facade, standalone):
         run(command, "--file", index.path, "validate")
         for adapter in ("python", "cargo", "pnpm"):

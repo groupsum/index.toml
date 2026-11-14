@@ -1,0 +1,139 @@
+name: Release to PyPI
+
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: Build the candidate, or publish one project from a verified build run
+        required: true
+        type: choice
+        options:
+          - build
+          - index-toml-contracts
+          - index-toml-core
+          - index-toml-adapter-python
+          - index-toml-adapter-cargo
+          - index-toml-adapter-pnpm
+          - index-toml-cli
+          - index-toml
+      build-run:
+        description: Successful build run ID from this workflow (required to publish)
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: index-toml-pypi-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/master' && inputs.project == 'build'
+    runs-on:
+      group: shortlived
+      labels: [self-hosted, Linux, X64]
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+      - name: Require the validation matrix for the candidate commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run list --workflow validate.yml --commit "$GITHUB_SHA" --status success --limit 1 --json headSha --jq '.[0].headSha' | grep -Fx "$GITHUB_SHA"
+      - run: uv build --all-packages --out-dir "$RUNNER_TEMP/pypi-candidate"
+      - run: uv run --locked --python 3.14 pytest -q tests/test_release_wheels.py --release-wheel-dir "$RUNNER_TEMP/pypi-candidate"
+      - run: uv run --locked --python 3.14 python tools/pypi_release.py inventory "$RUNNER_TEMP/pypi-candidate"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pypi-candidate
+          path: ${{ runner.temp }}/pypi-candidate/
+          if-no-files-found: error
+
+  stage:
+    if: github.ref == 'refs/heads/master' && inputs.project != 'build'
+    runs-on:
+      group: shortlived
+      labels: [self-hosted, Linux, X64]
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+      - name: Verify candidate run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_RUN: ${{ inputs.build-run }}
+        run: |
+          [[ "$BUILD_RUN" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN" > candidate-run.json
+          jq -e --arg sha "$GITHUB_SHA" '.head_sha == $sha and .head_branch == "master" and .path == ".github/workflows/release-pypi.yml" and .conclusion == "success"' candidate-run.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: pypi-candidate
+          run-id: ${{ inputs.build-run }}
+          github-token: ${{ github.token }}
+          path: candidate
+      - name: Check prerequisites and stage exact project files
+        env:
+          PROJECT: ${{ inputs.project }}
+        run: uv run --locked --python 3.14 python tools/pypi_release.py stage candidate "$PROJECT" upload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pypi-upload
+          path: upload/
+          if-no-files-found: error
+
+  publish:
+    needs: stage
+    runs-on:
+      group: shortlived
+      labels: [self-hosted, Linux, X64]
+    environment: ${{ inputs.project == 'index-toml-contracts' && 'pypi' || format('pypi-{0}', inputs.project) }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+      - uses: actions/download-artifact@v4
+        with:
+          name: pypi-upload
+          path: upload
+      - uses: cobycloud/actions/actions/pypi-publish@64fbe4c42d7e6f3e51f4843b4603fde776b89b7e
+        with:
+          publish-mode: trusted
+          packages-dir: upload
+
+  verify:
+    needs: publish
+    runs-on:
+      group: shortlived
+      labels: [self-hosted, Linux, X64]
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+      - uses: actions/download-artifact@v4
+        with:
+          name: pypi-candidate
+          run-id: ${{ inputs.build-run }}
+          github-token: ${{ github.token }}
+          path: candidate
+      - name: Verify PyPI files and hashes
+        env:
+          PROJECT: ${{ inputs.project }}
+        run: uv run --locked --python 3.14 python tools/pypi_release.py verify candidate "$PROJECT"
+      - name: Smoke test the public facade install
+        if: inputs.project == 'index-toml'
+        run: |
+          uv venv --python 3.14 "$RUNNER_TEMP/pypi-smoke"
+          uv pip install --default-index https://pypi.org/simple/ --python "$RUNNER_TEMP/pypi-smoke/bin/python" "index.toml==0.1.0"
+          uv run --locked --python 3.14 python tools/pypi_release.py smoke "$RUNNER_TEMP/pypi-smoke/bin"
