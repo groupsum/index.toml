@@ -42,8 +42,11 @@ jobs:
       - name: Require the validation matrix for the candidate commit
         env:
           GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
-          gh run list --workflow validate.yml --commit "$GITHUB_SHA" --status success --limit 1 --json headSha --jq '.[0].headSha' | grep -Fx "$GITHUB_SHA"
+          curl --fail --silent --show-error --header "Authorization: Bearer $GH_TOKEN" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/workflows/validate.yml/runs?head_sha=$GITHUB_SHA&branch=master&event=push&status=success&per_page=1" \
+            | jq -e --arg sha "$GITHUB_SHA" '.workflow_runs[0].head_sha == $sha and .workflow_runs[0].conclusion == "success"'
       - run: uv build --all-packages --out-dir "$RUNNER_TEMP/pypi-candidate"
       - run: uv run --locked --python 3.14 pytest -q tests/test_release_wheels.py --release-wheel-dir "$RUNNER_TEMP/pypi-candidate"
       - run: uv run --locked --python 3.14 python tools/pypi_release.py inventory "$RUNNER_TEMP/pypi-candidate"
@@ -68,9 +71,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BUILD_RUN: ${{ inputs.build-run }}
+        shell: bash
         run: |
           [[ "$BUILD_RUN" =~ ^[0-9]+$ ]]
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN" > candidate-run.json
+          curl --fail --silent --show-error --header "Authorization: Bearer $GH_TOKEN" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN" > candidate-run.json
           jq -e --arg sha "$GITHUB_SHA" '.head_sha == $sha and .head_branch == "master" and .path == ".github/workflows/release-pypi.yml" and .conclusion == "success"' candidate-run.json
       - uses: actions/download-artifact@v4
         with:
