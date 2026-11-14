@@ -10,9 +10,16 @@ Use one lowercase `index.toml` to describe a repository's package layers, their 
 
 All seven distributions support CPython 3.10 through 3.15.
 
-## Schema version 1.0.0
+## Schema versions
 
-An index is UTF-8 TOML with `schema_version = "1.0.0"`, a `layers` array, and a `packages` array. The schema version is a [SemVer](https://semver.org/spec/v2.0.0.html) string. The validator currently accepts exactly `1.0.0`.
+An index is UTF-8 TOML with a SemVer `schema_version`, a `layers` array, and a `packages` array. The validator accepts `1.0.0` and `1.1.0`. The initializer writes `1.0.0`.
+
+Schema 1.1.0 adds package groups, optional layer paths, and namespaced metadata on the document, layers, and packages. Layers can select a same-layer dependency policy and dependency-depth ordering. Upgrade previews the version change and preserves the existing index records and comments when applied.
+
+```sh
+uv run index-toml upgrade --to 1.1.0
+uv run index-toml upgrade --to 1.1.0 --write
+```
 
 TOML arrays of tables and inline tables both represent records. Use `layers = []` or `packages = []` when empty. The [JSON Schema](pkgs/00-contracts/index.toml-contracts/src/index_toml_contracts/index-v1.schema.json) defines record shape and accepted fields.
 
@@ -71,7 +78,7 @@ Registry dependencies with no explicit local source are outside that graph.
 The Python adapter indexes workspace packages and omits a uv workspace root
 marked `package = false`.
 
-Run the acceptance tests for schema 1.1.0 and the planned workspace commands with
+Run the acceptance tests for planned workspace commands with
 `uv run --locked pytest --planned-index-features`. These tests exercise the
 target behavior and fail until the corresponding feature is implemented.
 For the release smoke test, build all seven wheels into one directory and run

@@ -31,9 +31,18 @@ def read_workspace_toml(path: Path) -> dict:
     return tomllib.loads(path.read_bytes().decode("utf-8"))
 
 
-def schema() -> dict:
+SCHEMA_VERSION = "1.0.0"
+_SCHEMA_FILES = {
+    SCHEMA_VERSION: "index-v1.schema.json",
+    "1.1.0": "index-v1.1.schema.json",
+}
+
+
+def schema(version: str = SCHEMA_VERSION) -> dict:
     """Return a fresh copy of the bundled JSON Schema."""
-    return json.loads(files(__package__).joinpath("index-v1.schema.json").read_text(
+    if version not in _SCHEMA_FILES:
+        raise IndexValidationError(f"$.schema_version: unsupported version {version!r}")
+    return json.loads(files(__package__).joinpath(_SCHEMA_FILES[version]).read_text(
         encoding="utf-8"
     ))
 
@@ -45,8 +54,7 @@ _TomlValidator = validators.extend(
         "integer", lambda checker, value: type(value) is int
     ),
 )
-_validator = _TomlValidator(schema())
-SCHEMA_VERSION = _validator.schema["properties"]["schema_version"]["const"]
+_VALIDATORS = {version: _TomlValidator(schema(version)) for version in _SCHEMA_FILES}
 
 
 def _by_id(records: list[dict], kind: str) -> dict[str, dict]:
@@ -76,25 +84,37 @@ def _validate_packages(layers: dict[str, dict], packages: dict[str, dict]) -> No
             raise IndexValidationError(f"Package {identifier!r} references an unknown layer")
         dependencies = set(package.get("dependencies", []))
         exceptions = set(package.get("dependency_exceptions", []))
+        source_layer = layers[package["layer"]]
+        same_layer_orders = []
         if exceptions - dependencies:
             raise IndexValidationError(f"Package {identifier!r} excepts undeclared dependencies")
         for dependency in dependencies:
             if dependency == identifier or dependency not in packages:
                 raise IndexValidationError(f"Invalid dependency {identifier!r} -> {dependency!r}")
+            target = packages[dependency]
+            if package["layer"] == target["layer"]:
+                same_layer_orders.append(target["order"])
             if dependency in exceptions:
                 continue
-            target = packages[dependency]
-            source_layer = layers[package["layer"]]
             target_layer = layers[target["layer"]]
             allowed = source_layer.get("allowed_dependency_layers")
             if package["layer"] == target["layer"]:
-                permitted = target["order"] < package["order"]
+                mode = source_layer.get("same_layer_dependencies", "ordered")
+                permitted = mode == "allowed" or (
+                    mode == "ordered" and target["order"] < package["order"]
+                )
             elif allowed is None:
                 permitted = target_layer["order"] < source_layer["order"]
             else:
                 permitted = target["layer"] in allowed
             if not permitted:
                 raise IndexValidationError(f"Dependency policy rejects {identifier!r} -> {dependency!r}")
+        if source_layer.get("order_strategy") == "dependency_depth":
+            expected = max(same_layer_orders, default=-1) + 1
+            if package["order"] != expected:
+                raise IndexValidationError(f"Package {identifier!r} must have dependency depth order {expected}")
+            if package.get("order_source") == "explicit":
+                raise IndexValidationError(f"Package {identifier!r} cannot override dependency depth order")
 
     graph = TopologicalSorter({
         identifier: package.get("dependencies", [])
@@ -108,7 +128,10 @@ def _validate_packages(layers: dict[str, dict], packages: dict[str, dict]) -> No
 
 def validate(index: dict) -> None:
     """Validate the decoded TOML structure, references, paths and dependency graph."""
-    error = next(_validator.iter_errors(index), None)
+    version = index.get("schema_version") if isinstance(index, dict) else None
+    if not isinstance(version, str) or version not in _VALIDATORS:
+        raise IndexValidationError(f"$.schema_version: unsupported version {version!r}")
+    error = next(_VALIDATORS[version].iter_errors(index), None)
     if error is not None:
         raise IndexValidationError(f"{error.json_path}: {error.message}")
 
@@ -117,10 +140,16 @@ def validate(index: dict) -> None:
     if len({layer["order"] for layer in layers.values()}) != len(layers):
         raise IndexValidationError("Layer orders must be unique")
     for identifier, layer in layers.items():
+        if "path" in layer:
+            _validate_path(layer["path"])
         for target in layer.get("allowed_dependency_layers", []):
             if target == identifier or target not in layers:
                 raise IndexValidationError(f"Invalid allowed layer {identifier!r} -> {target!r}")
     _validate_packages(layers, packages)
+    for identifier, group in _by_id(index.get("groups", []), "group").items():
+        unknown = set(group["packages"]) - packages.keys()
+        if unknown:
+            raise IndexValidationError(f"Group {identifier!r} references unknown packages {sorted(unknown)!r}")
 
 
 def loads(source: str) -> dict:

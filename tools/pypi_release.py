@@ -11,7 +11,7 @@ from email.parser import BytesParser
 from pathlib import Path
 from tarfile import open as open_tar
 from urllib.error import HTTPError
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 from zipfile import ZipFile
 
 from packaging.requirements import Requirement
@@ -22,7 +22,7 @@ PROJECTS = (
     "index-toml-contracts", "index-toml-core", "index-toml-adapter-python",
     "index-toml-adapter-cargo", "index-toml-adapter-pnpm", "index-toml-cli", "index-toml",
 )
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 REQUIRES_PYTHON = ">=3.10,<3.16"
 INVENTORY = "inventory.json"
 CONTRACTS = {"index-toml-contracts"}
@@ -76,7 +76,10 @@ def inventory(directory):
 
 def remote_files(project):
     try:
-        with urlopen(f"https://pypi.org/pypi/{project}/{VERSION}/json", timeout=15) as response:
+        request = Request(
+            f"https://pypi.org/pypi/{project}/{VERSION}/json", headers={"Cache-Control": "no-cache"},
+        )
+        with urlopen(request, timeout=15) as response:
             payload = json.load(response)
     except HTTPError as error:
         if error.code == 404:
@@ -106,14 +109,14 @@ def main():
         raise ValueError("Candidate artifacts differ from the build inventory")
     expected = projects[args.project]
     if args.operation == "verify":
-        for attempt in range(6):
+        for attempt in range(24):
             actual = remote_files(args.project)
             if actual == expected:
                 print(f"Verified {args.project} {VERSION} on PyPI")
                 return
             if actual.keys() - expected.keys() or any(expected[name] != digest for name, digest in actual.items()):
                 break
-            if attempt < 5:
+            if attempt < 23:
                 time.sleep(5)
         raise ValueError(f"PyPI files differ from the candidate for {args.project}")
     for prerequisite in PROJECTS[:PROJECTS.index(args.project)]:
@@ -135,13 +138,16 @@ def smoke(scripts):
     subprocess.run([
         scripts / "python", "-c",
         "from importlib.metadata import version; import sys; "
-        "assert all(version(name) == '0.1.0' for name in sys.argv[1:])",
+        "assert all(version(name) == '0.2.0' for name in sys.argv[1:])",
         *PROJECTS,
     ], check=True, cwd=scripts)
     with tempfile.TemporaryDirectory() as directory:
         index = Path(directory) / "index.toml"
         fixture = root / "tests/fixtures/mixed-workspace"
         subprocess.run([scripts / "index-toml", "--file", index, "init"], check=True)
+        subprocess.run([
+            scripts / "index-toml", "--file", index, "upgrade", "--to", "1.1.0", "--write",
+        ], check=True)
         for command in ("index-toml", "index-toml-cli"):
             subprocess.run([scripts / command, "--file", index, "validate"], check=True)
             for adapter in ("python", "cargo", "pnpm"):

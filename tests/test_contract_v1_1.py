@@ -1,9 +1,6 @@
 import pytest
 from index_toml_contracts import IndexValidationError, loads, validate
 
-pytestmark = pytest.mark.planned_index_feature
-
-
 def index_for(version="1.1.0"):
     return {
         "schema_version": version,

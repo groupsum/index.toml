@@ -89,15 +89,15 @@ jobs:
           name: pypi-candidate
           run-id: ${{ inputs.build-run }}
           github-token: ${{ github.token }}
-          path: candidate
+          path: ${{ runner.temp }}/pypi-candidate-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Check prerequisites and stage exact project files
         env:
           PROJECT: ${{ inputs.project }}
-        run: uv run --locked --python 3.14 python tools/pypi_release.py stage candidate "$PROJECT" upload
+        run: uv run --locked --python 3.14 python tools/pypi_release.py stage "$RUNNER_TEMP/pypi-candidate-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" "$PROJECT" "$RUNNER_TEMP/pypi-stage-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
       - uses: actions/upload-artifact@v4
         with:
           name: pypi-upload
-          path: upload/
+          path: ${{ runner.temp }}/pypi-stage-${{ github.run_id }}-${{ github.run_attempt }}/
           if-no-files-found: error
 
   publish:
@@ -138,14 +138,14 @@ jobs:
           name: pypi-candidate
           run-id: ${{ inputs.build-run }}
           github-token: ${{ github.token }}
-          path: candidate
+          path: ${{ runner.temp }}/pypi-verify-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Verify PyPI files and hashes
         env:
           PROJECT: ${{ inputs.project }}
-        run: uv run --locked --python 3.14 python tools/pypi_release.py verify candidate "$PROJECT"
+        run: uv run --locked --python 3.14 python tools/pypi_release.py verify "$RUNNER_TEMP/pypi-verify-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" "$PROJECT"
       - name: Smoke test the public facade install
         if: inputs.project == 'index-toml'
         run: |
           uv venv --python 3.14 "$RUNNER_TEMP/pypi-smoke"
-          uv pip install --default-index https://pypi.org/simple/ --python "$RUNNER_TEMP/pypi-smoke/bin/python" "index.toml==0.1.0"
+          uv pip install --default-index https://pypi.org/simple/ --python "$RUNNER_TEMP/pypi-smoke/bin/python" "index.toml==0.2.0"
           uv run --locked --python 3.14 python tools/pypi_release.py smoke "$RUNNER_TEMP/pypi-smoke/bin"
