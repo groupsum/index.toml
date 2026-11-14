@@ -66,6 +66,8 @@ jobs:
       actions: read
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: astral-sh/setup-uv@v7
       - name: Verify candidate run
         env:
@@ -76,7 +78,12 @@ jobs:
           [[ "$BUILD_RUN" =~ ^[0-9]+$ ]]
           curl --fail --silent --show-error --header "Authorization: Bearer $GH_TOKEN" \
             "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN" > candidate-run.json
-          jq -e --arg sha "$GITHUB_SHA" '.head_sha == $sha and .head_branch == "master" and .path == ".github/workflows/release-pypi.yml" and .conclusion == "success"' candidate-run.json
+          jq -e '.event == "workflow_dispatch" and .head_branch == "master" and .path == ".github/workflows/release-pypi.yml" and .conclusion == "success"' candidate-run.json
+          candidate_sha=$(jq -er '.head_sha' candidate-run.json)
+          if [[ "$candidate_sha" != "$GITHUB_SHA" ]]; then
+            git merge-base --is-ancestor "$candidate_sha" "$GITHUB_SHA"
+            git diff --exit-code "$candidate_sha" "$GITHUB_SHA" -- pkgs pyproject.toml uv.lock
+          fi
       - uses: actions/download-artifact@v4
         with:
           name: pypi-candidate
@@ -109,11 +116,11 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: pypi-upload
-          path: upload
+          path: ${{ runner.temp }}/pypi-upload-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: cobycloud/actions/actions/pypi-publish@64fbe4c42d7e6f3e51f4843b4603fde776b89b7e
         with:
           publish-mode: trusted
-          packages-dir: upload
+          packages-dir: ${{ runner.temp }}/pypi-upload-${{ github.run_id }}-${{ github.run_attempt }}
 
   verify:
     needs: publish
