@@ -1,9 +1,6 @@
 import pytest
 from index_toml import IndexFile
 
-pytestmark = pytest.mark.planned_index_feature
-
-
 def test_upgrade_preview_and_write(run_index_cli, tmp_path):
     index = IndexFile(tmp_path / "index.toml")
     index.initialize()
@@ -44,3 +41,29 @@ def test_invalid_source_cannot_be_upgraded(run_index_cli, tmp_path):
     result = run_index_cli(path, "upgrade", "--to", "1.1.0", "--write")
     assert result.returncode == 1, result.stderr
     assert path.read_bytes() == original
+
+
+def test_upgrade_preserves_comments_and_line_endings(tmp_path):
+    index = IndexFile(tmp_path / "index.toml")
+    original = b'# schema\r\nschema_version = "1.0.0" # keep\r\nlayers = []\r\npackages = []\r\n'
+    index.path.write_bytes(original)
+    index.upgrade("1.1.0", write=True)
+    assert index.path.read_bytes() == original.replace(b"1.0.0", b"1.1.0")
+
+
+def test_upgrade_rejects_a_stale_plan(tmp_path):
+    index = IndexFile(tmp_path / "index.toml")
+    index.initialize()
+    concurrent = index.path.read_bytes() + b"# concurrent edit\n"
+
+    class ConcurrentWriter:
+        def __enter__(self):
+            index.path.write_bytes(concurrent)
+
+        def __exit__(self, *_):
+            pass
+
+    index._lock = ConcurrentWriter()
+    with pytest.raises(ValueError, match="changed while planning"):
+        index.upgrade("1.1.0", write=True)
+    assert index.path.read_bytes() == concurrent

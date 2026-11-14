@@ -28,6 +28,27 @@ class IndexFile:
     def read(self) -> dict:
         return load(self.path)
 
+    def upgrade(self, target: str, *, write: bool = False) -> dict:
+        """Preview or apply a forward schema upgrade to this index."""
+        original = self.path.read_bytes()
+        source = original.decode("utf-8")
+        current = loads(source)["schema_version"]
+        changed = current != target
+        if changed:
+            if (current, target) != ("1.0.0", "1.1.0"):
+                raise IndexValidationError(f"Unsupported schema upgrade {current!r} -> {target!r}")
+            document = tomlkit.parse(source)
+            document["schema_version"] = target
+            candidate = document.as_string()
+            loads(candidate)
+        if write:
+            with self._lock:
+                if self.path.read_bytes() != original:
+                    raise IndexValidationError("Index changed while planning the upgrade")
+                if changed:
+                    self._write(candidate)
+        return {"from": current, "to": target, "changed": changed, "written": changed and write}
+
     def list_layers(self) -> list[dict]:
         return sorted(self.read()["layers"], key=lambda record: record["order"])
 

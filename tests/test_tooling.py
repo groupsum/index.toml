@@ -54,7 +54,7 @@ def test_invalid_mutations_leave_original_bytes(tmp_path):
 
 
 @pytest.mark.parametrize("version", [
-    "1.0.0", pytest.param("1.1.0", marks=pytest.mark.planned_index_feature),
+    "1.0.0", "1.1.0",
 ])
 def test_array_of_tables_edits_preserve_unrelated_comments(tmp_path, version):
     index = IndexFile(tmp_path / "index.toml")

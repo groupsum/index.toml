@@ -8,9 +8,7 @@ import pytest
 pytestmark = pytest.mark.release_wheels
 
 
-@pytest.mark.parametrize("upgrade", [
-    False, pytest.param(True, marks=pytest.mark.planned_index_feature),
-])
+@pytest.mark.parametrize("upgrade", [False, True])
 def test_release_candidate_wheels(request, tmp_path, mixed_workspace, upgrade):
     wheel_dir = request.config.getoption("--release-wheel-dir").resolve()
     wheels = sorted(wheel_dir.glob("*.whl"))

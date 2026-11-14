@@ -1,0 +1,9 @@
+PDFRemed baseline: 2542dcac23c02825bfa8f757ccce0c295b737b3d
+83 crates, 74 runtime, 9 test support, 452 production dependency pairs, 4 upward exceptions, 9 test-support exceptions.
+Legacy and schema 1.1.0 validators agreed on these exit codes:
+baseline 0
+duplicate domain 1
+stale upward exception 1
+missing test-support exception 1
+dev dependency stays outside production policy 0
+build dependency enters production policy 1

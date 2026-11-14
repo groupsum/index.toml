@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from datetime import date, datetime, time
 from dataclasses import asdict
 from pathlib import Path
 
@@ -24,6 +25,12 @@ def _object(value: str) -> dict:
     return result
 
 
+def _json_toml_scalar(value):
+    if isinstance(value, (date, datetime, time)):
+        return value.isoformat()
+    raise TypeError(f"Cannot represent {type(value).__name__} as JSON")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="index-toml")
     parser.add_argument("--file", default="pkgs/index.toml")
@@ -31,6 +38,9 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser("init")
     commands.add_parser("validate")
     commands.add_parser("show")
+    upgrade = commands.add_parser("upgrade", help="preview a forward schema upgrade")
+    upgrade.add_argument("--to", required=True)
+    upgrade.add_argument("--write", action="store_true", help="apply the validated upgrade")
     check = commands.add_parser("check", help="compare the index with workspace manifests")
     check.add_argument("--workspace-root", required=True, type=Path)
     check.add_argument("--adapter", required=True, choices=sorted(ADAPTERS))
@@ -58,6 +68,8 @@ def main(argv: list[str] | None = None) -> int:
                 result = {"valid": True}
             case "show":
                 result = index.read()
+            case "upgrade":
+                result = index.upgrade(options.to, write=options.write)
             case "check":
                 report = check_workspace(index, options.workspace_root, ADAPTERS[options.adapter]())
                 if options.format == "json":
@@ -86,5 +98,5 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError, KeyError, TypeError, Timeout, TOMLKitError) as error:
         parser.exit(1, f"index-toml: {error}\n")
     if result is not None:
-        print(json.dumps(result, indent=2, ensure_ascii=False))
+        print(json.dumps(result, indent=2, ensure_ascii=False, default=_json_toml_scalar))
     return 0
