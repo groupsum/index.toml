@@ -8,13 +8,13 @@ status: "accepted"
 origin: "repo-local"
 decision_date: null
 tags: []
-summary: "The index.toml and index.toml-contracts PyPI distributions must install, run, and build on CPython 3.10 through 3.15. The layer 00 contract validator uses tomli on 3.10 and tomllib on later versions. The layer 70 facade provides the index_toml Python API and index-toml CLI. Both entry points must validate and read the document and create, read, update, and delete layer and package records. Callers specify package layer and order. IDs are immutable. The editor validates each candidate before atomic replacement, serializes cooperating writers, and rejects dangling references. CI runs the contract and facade suites on all six Python versions."
+summary: "The index.toml, index.toml-cli, index.toml-core, and index.toml-contracts distributions must install, run, and build on CPython 3.10 through 3.15. The contract validator uses tomli on 3.10 and tomllib on later versions. The CLI distribution supplies the command implementation and the index-toml-cli script. The facade re-exports the CLI implementation through index_toml.cli and exposes the index-toml script. The Python API and both console entry points must validate, read, and edit layer and package records. Callers specify layer and order. IDs are immutable. Core validates each candidate before atomic replacement, serializes cooperating writers, and rejects dangling references. CI exercises both scripts and the governed tests."
 supersedes: []
 superseded_by: []
 status_notes: []
 references: []
 body: |-
-  The index.toml and index.toml-contracts PyPI distributions must install, run, and build on CPython 3.10 through 3.15. The layer 00 contract validator uses tomli on 3.10 and tomllib on later versions. The layer 70 facade provides the index_toml Python API and index-toml CLI. Both entry points must validate and read the document and create, read, update, and delete layer and package records. Callers specify package layer and order. IDs are immutable. The editor validates each candidate before atomic replacement, serializes cooperating writers, and rejects dangling references. CI runs the contract and facade suites on all six Python versions.
+  The index.toml, index.toml-cli, index.toml-core, and index.toml-contracts distributions must install, run, and build on CPython 3.10 through 3.15. The contract validator uses tomli on 3.10 and tomllib on later versions. The CLI distribution supplies the command implementation and the index-toml-cli script. The facade re-exports the CLI implementation through index_toml.cli and exposes the index-toml script. The Python API and both console entry points must validate, read, and edit layer and package records. Callers specify layer and order. IDs are immutable. Core validates each candidate before atomic replacement, serializes cooperating writers, and rejects dangling references. CI exercises both scripts and the governed tests.
 spec_kind: "normative"
 adr_ids:
   - "adr:1000"

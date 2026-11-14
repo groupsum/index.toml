@@ -8,10 +8,10 @@ status: "accepted"
 origin: "repo-local"
 decision_date: null
 tags: []
-summary: "Layer 00 ships index.toml-contracts, the normative JSON Schema and semantic validator. Layer 70 is the facade. It ships index.toml, depends on the contracts distribution, and exposes the public Python API and index-toml CLI. Both use uv-compatible PyPI distribution metadata. The repository owns the governed tests."
+summary: "Layer 00 ships index.toml-contracts with the normative JSON Schema and validator. Layer 10 ships index.toml-core with the file-backed editor. Layer 60 ships index.toml-cli with the CLI implementation and standalone index-toml-cli entry point. Layer 70 ships index.toml, re-exports the public Python API from core, and forwards its index-toml entry point to the CLI layer. All four distributions use uv-compatible PyPI metadata. The repository owns the governed tests."
 supersedes: []
 superseded_by: []
 status_notes: []
 references: []
 body: |-
-  Layer 00 ships index.toml-contracts, the normative JSON Schema and semantic validator. Layer 70 is the facade. It ships index.toml, depends on the contracts distribution, and exposes the public Python API and index-toml CLI. Both use uv-compatible PyPI distribution metadata. The repository owns the governed tests.
+  Layer 00 ships index.toml-contracts with the normative JSON Schema and validator. Layer 10 ships index.toml-core with the file-backed editor. Layer 60 ships index.toml-cli with the CLI implementation and standalone index-toml-cli entry point. Layer 70 ships index.toml, re-exports the public Python API from core, and forwards its index-toml entry point to the CLI layer. All four distributions use uv-compatible PyPI metadata. The repository owns the governed tests.

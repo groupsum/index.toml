@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 from index_toml import IndexFile, IndexValidationError
 from index_toml.cli import main
+from index_toml_cli import main as cli_main
 
 
 def test_file_crud_and_sorting(tmp_path):
@@ -81,6 +82,7 @@ def test_cooperating_writers_preserve_records(tmp_path):
 
 
 def test_cli(tmp_path, capsys):
+    assert main is cli_main
     path = str(tmp_path / "index.toml")
 
     def cli(*args):

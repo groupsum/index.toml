@@ -32,6 +32,7 @@ jobs:
       - run: uv sync --locked --no-editable
       - run: uv run --locked --no-editable pytest
       - run: uv run --locked --no-editable index-toml validate
+      - run: uv run --locked --no-editable index-toml-cli validate
       - run: uv build --all-packages
       - if: matrix.python == '3.14'
         run: |

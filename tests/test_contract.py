@@ -29,10 +29,13 @@ def test_bundled_schema_and_repository_index():
     path = Path(__file__).parents[1] / "pkgs/index.toml"
     index = load(path)
     assert [(layer["id"], layer["order"]) for layer in index["layers"]] == [
-        ("contracts", 0), ("facade", 70),
+        ("contracts", 0), ("core", 10), ("cli", 60), ("facade", 70),
     ]
     assert [(package["id"], package["layer"]) for package in index["packages"]] == [
-        ("index.toml-contracts", "contracts"), ("index.toml", "facade"),
+        ("index.toml-contracts", "contracts"),
+        ("index.toml-core", "core"),
+        ("index.toml-cli", "cli"),
+        ("index.toml", "facade"),
     ]
     assert all((path.parents[1] / package["path"]).is_dir() for package in index["packages"])
     validate(mixed())

@@ -3,9 +3,11 @@
 Use one lowercase `index.toml` to describe a repository's package layers, their dependency policy, and the packages assigned to them. This repository keeps its own index at [`pkgs/index.toml`](pkgs/index.toml). All indexed paths are relative to the repository root, independent of the index file's location.
 
 - [Layer 00 contracts](pkgs/00-contracts/index.toml-contracts) ships the versioned schema and Python contract validator.
-- [Layer 70 facade](pkgs/70-facade/index.toml) ships the Python API and CLI.
+- [Layer 10 core](pkgs/10-core/index.toml-core) implements file-backed reading and editing.
+- [Layer 60 CLI](pkgs/60-cli/index.toml-cli) implements the command-line interface and exposes the standalone `index-toml-cli` command.
+- [Layer 70 facade](pkgs/70-facade/index.toml) exports the public Python API and the `index-toml` command.
 
-Both distributions support CPython 3.10 through 3.15.
+All four distributions support CPython 3.10 through 3.15.
 
 ## Version 1 contract
 
@@ -52,4 +54,4 @@ uv run --python 3.14 --group governance ssot test run . --ids tst:package-index.
 uv build --all-packages
 ```
 
-The [SSOT registry](.ssot/registry.json) links architecture decisions, specifications, features, and tests. The distributions can be built from this workspace and installed separately. The tooling distribution depends on the contracts distribution.
+The [SSOT registry](.ssot/registry.json) links architecture decisions, specifications, features, and tests. The facade installs the CLI and core, and the core installs the contracts.

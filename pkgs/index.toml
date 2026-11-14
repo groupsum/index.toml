@@ -6,6 +6,16 @@ order = 0
 description = "Portable schema and semantic validation contract."
 
 [[layers]]
+id = "core"
+order = 10
+description = "File-backed package index editing."
+
+[[layers]]
+id = "cli"
+order = 60
+description = "Command-line interface for package index operations."
+
+[[layers]]
 id = "facade"
 order = 70
 description = "Python API and CLI for editing package indexes."
@@ -19,10 +29,28 @@ ecosystem = "pypi"
 name = "index.toml-contracts"
 
 [[packages]]
+id = "index.toml-core"
+layer = "core"
+order = 0
+path = "pkgs/10-core/index.toml-core"
+ecosystem = "pypi"
+name = "index.toml-core"
+dependencies = ["index.toml-contracts"]
+
+[[packages]]
+id = "index.toml-cli"
+layer = "cli"
+order = 0
+path = "pkgs/60-cli/index.toml-cli"
+ecosystem = "pypi"
+name = "index.toml-cli"
+dependencies = ["index.toml-core"]
+
+[[packages]]
 id = "index.toml"
 layer = "facade"
 order = 0
 path = "pkgs/70-facade/index.toml"
 ecosystem = "pypi"
 name = "index.toml"
-dependencies = ["index.toml-contracts"]
+dependencies = ["index.toml-cli", "index.toml-core"]

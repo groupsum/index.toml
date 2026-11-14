@@ -7,7 +7,7 @@ requires-python = ">=3.10,<3.16"
 package = false
 
 [tool.uv.workspace]
-members = ["pkgs/00-contracts/*", "pkgs/70-facade/*"]
+members = ["pkgs/00-contracts/*", "pkgs/10-core/*", "pkgs/60-cli/*", "pkgs/70-facade/*"]
 
 [dependency-groups]
 dev = [

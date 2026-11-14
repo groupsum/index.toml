@@ -13,9 +13,8 @@ classifiers = [
     "Programming Language :: Python :: 3.15",
 ]
 dependencies = [
-    "filelock>=3.16,<4",
-    "index.toml-contracts>=0.1.0,<0.2",
-    "tomlkit>=0.13,<1",
+    "index.toml-cli>=0.1.0,<0.2",
+    "index.toml-core>=0.1.0,<0.2",
 ]
 
 [project.scripts]
@@ -25,7 +24,8 @@ index-toml = "index_toml.cli:main"
 Repository = "https://github.com/groupsum/index.toml"
 
 [tool.uv.sources]
-"index.toml-contracts" = { workspace = true }
+"index.toml-cli" = { workspace = true }
+"index.toml-core" = { workspace = true }
 
 [build-system]
 requires = ["uv_build>=0.9,<1"]

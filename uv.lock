@@ -9,7 +9,9 @@ resolution-markers = [
 [manifest]
 members = [
     "index-toml",
+    "index-toml-cli",
     "index-toml-contracts",
+    "index-toml-core",
     "index-toml-workspace",
 ]
 
@@ -57,15 +59,30 @@ name = "index-toml"
 version = "0.1.0"
 source = { editable = "pkgs/70-facade/index.toml" }
 dependencies = [
+    { name = "index-toml-cli" },
+    { name = "index-toml-core" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "index-toml-cli", editable = "pkgs/60-cli/index.toml-cli" },
+    { name = "index-toml-core", editable = "pkgs/10-core/index.toml-core" },
+]
+
+[[package]]
+name = "index-toml-cli"
+version = "0.1.0"
+source = { editable = "pkgs/60-cli/index.toml-cli" }
+dependencies = [
     { name = "filelock" },
-    { name = "index-toml-contracts" },
+    { name = "index-toml-core" },
     { name = "tomlkit" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "filelock", specifier = ">=3.16,<4" },
-    { name = "index-toml-contracts", editable = "pkgs/00-contracts/index.toml-contracts" },
+    { name = "index-toml-core", editable = "pkgs/10-core/index.toml-core" },
     { name = "tomlkit", specifier = ">=0.13,<1" },
 ]
 
@@ -82,6 +99,23 @@ dependencies = [
 requires-dist = [
     { name = "jsonschema", specifier = ">=4.22,<5" },
     { name = "tomli", marker = "python_full_version < '3.11'", specifier = ">=2,<3" },
+]
+
+[[package]]
+name = "index-toml-core"
+version = "0.1.0"
+source = { editable = "pkgs/10-core/index.toml-core" }
+dependencies = [
+    { name = "filelock" },
+    { name = "index-toml-contracts" },
+    { name = "tomlkit" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "filelock", specifier = ">=3.16,<4" },
+    { name = "index-toml-contracts", editable = "pkgs/00-contracts/index.toml-contracts" },
+    { name = "tomlkit", specifier = ">=0.13,<1" },
 ]
 
 [[package]]
