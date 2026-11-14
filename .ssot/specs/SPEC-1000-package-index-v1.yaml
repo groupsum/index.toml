@@ -1,0 +1,20 @@
+schema_version: "0.8.0"
+kind: "spec"
+id: "spc:1000"
+number: 1000
+slug: "package-index-v1"
+title: "Package index v1 format and validation"
+status: "accepted"
+origin: "repo-local"
+decision_date: null
+tags: []
+summary: "The index is UTF-8 TOML. The layer-00 index-v1.schema.json defines decoded structure. The version 1 contract in README.md defines IDs, ordering, repository-relative paths, dependency policy, exceptions, and cycle rejection. Ecosystem labels are optional and open-ended. Contract tests cover mixed ecosystems and invalid documents."
+supersedes: []
+superseded_by: []
+status_notes: []
+references: []
+body: |-
+  The index is UTF-8 TOML. The layer-00 index-v1.schema.json defines decoded structure. The version 1 contract in README.md defines IDs, ordering, repository-relative paths, dependency policy, exceptions, and cycle rejection. Ecosystem labels are optional and open-ended. Contract tests cover mixed ecosystems and invalid documents.
+spec_kind: "normative"
+adr_ids:
+  - "adr:1000"

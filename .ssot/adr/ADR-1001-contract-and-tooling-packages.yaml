@@ -1,0 +1,17 @@
+schema_version: "0.8.0"
+kind: "adr"
+id: "adr:1001"
+number: 1001
+slug: "contract-and-tooling-packages"
+title: "Distribute the contract and Python tooling independently"
+status: "accepted"
+origin: "repo-local"
+decision_date: null
+tags: []
+summary: "Layer 00 ships the normative JSON Schema and semantic validator. Layer 10 depends on that contract and provides a file-backed CRUD API and CLI. Both use uv-compatible PyPI distribution metadata. The repository owns the governed tests."
+supersedes: []
+superseded_by: []
+status_notes: []
+references: []
+body: |-
+  Layer 00 ships the normative JSON Schema and semantic validator. Layer 10 depends on that contract and provides a file-backed CRUD API and CLI. Both use uv-compatible PyPI distribution metadata. The repository owns the governed tests.

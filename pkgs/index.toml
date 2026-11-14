@@ -1,0 +1,28 @@
+schema_version = 1
+
+[[layers]]
+id = "contracts"
+order = 0
+description = "Portable schema and semantic validation contract."
+
+[[layers]]
+id = "tooling"
+order = 10
+description = "Python API and CLI for editing package indexes."
+
+[[packages]]
+id = "groupsum-package-index-contracts"
+layer = "contracts"
+order = 0
+path = "pkgs/00-contracts/groupsum-package-index-contracts"
+ecosystem = "pypi"
+name = "groupsum-package-index-contracts"
+
+[[packages]]
+id = "groupsum-package-index"
+layer = "tooling"
+order = 0
+path = "pkgs/10-tooling/groupsum-package-index"
+ecosystem = "pypi"
+name = "groupsum-package-index"
+dependencies = ["groupsum-package-index-contracts"]

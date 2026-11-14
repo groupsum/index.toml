@@ -1,0 +1,24 @@
+[project]
+name = "groupsum-package-index"
+version = "0.1.0"
+description = "Python API and CLI for ecosystem-neutral package indexes"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "filelock>=3.16,<4",
+    "groupsum-package-index-contracts>=0.1.0,<0.2",
+    "tomlkit>=0.13,<1",
+]
+
+[project.scripts]
+package-index = "groupsum_package_index.cli:main"
+
+[project.urls]
+Repository = "https://github.com/groupsum/package-index"
+
+[tool.uv.sources]
+groupsum-package-index-contracts = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.9,<1"]
+build-backend = "uv_build"

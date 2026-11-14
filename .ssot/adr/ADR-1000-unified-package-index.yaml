@@ -1,0 +1,17 @@
+schema_version: "0.8.0"
+kind: "adr"
+id: "adr:1000"
+number: 1000
+slug: "unified-package-index"
+title: "Unify package indexing and layer policy"
+status: "accepted"
+origin: "repo-local"
+decision_date: null
+tags: []
+summary: "Use one lowercase index.toml per repository. It records stable package IDs, repository-relative locations, layer membership, layer order, package order, and dependency policy in a versioned ecosystem-neutral document. This repository keeps its index at pkgs/index.toml."
+supersedes: []
+superseded_by: []
+status_notes: []
+references: []
+body: |-
+  Use one lowercase index.toml per repository. It records stable package IDs, repository-relative locations, layer membership, layer order, package order, and dependency policy in a versioned ecosystem-neutral document. This repository keeps its index at pkgs/index.toml.

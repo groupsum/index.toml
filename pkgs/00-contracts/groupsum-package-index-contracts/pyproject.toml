@@ -1,0 +1,14 @@
+[project]
+name = "groupsum-package-index-contracts"
+version = "0.1.0"
+description = "Schema and validation for ecosystem-neutral package indexes"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["jsonschema>=4.22,<5"]
+
+[project.urls]
+Repository = "https://github.com/groupsum/package-index"
+
+[build-system]
+requires = ["uv_build>=0.9,<1"]
+build-backend = "uv_build"

@@ -1,0 +1,23 @@
+[project]
+name = "groupsum-package-index-workspace"
+version = "0.1.0"
+requires-python = ">=3.11"
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["pkgs/00-contracts/*", "pkgs/10-tooling/*"]
+
+[dependency-groups]
+dev = [
+    "groupsum-package-index",
+    "pytest>=8",
+    "ssot-registry==0.2.26",
+]
+
+[tool.uv.sources]
+groupsum-package-index = { workspace = true }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

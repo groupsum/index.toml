@@ -1,0 +1,21 @@
+schema_version: "0.8.0"
+kind: "spec"
+id: "spc:1001"
+number: 1001
+slug: "package-index-tooling"
+title: "Package index validation and CRUD tooling"
+status: "accepted"
+origin: "repo-local"
+decision_date: null
+tags: []
+summary: "The Python API and package-index CLI must validate and read the document and create, read, update, and delete layer and package records. Callers specify package layer and order. IDs are immutable. The editor validates each candidate before atomic replacement, serializes cooperating writers, and rejects dangling references. Tooling tests cover the API, CLI, concurrency, and unchanged bytes after rejection."
+supersedes: []
+superseded_by: []
+status_notes: []
+references: []
+body: |-
+  The Python API and package-index CLI must validate and read the document and create, read, update, and delete layer and package records. Callers specify package layer and order. IDs are immutable. The editor validates each candidate before atomic replacement, serializes cooperating writers, and rejects dangling references. Tooling tests cover the API, CLI, concurrency, and unchanged bytes after rejection.
+spec_kind: "normative"
+adr_ids:
+  - "adr:1000"
+  - "adr:1001"

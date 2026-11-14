@@ -1,0 +1,9 @@
+.venv/
+.uv-cache/
+.tmp/
+dist/
+__pycache__/
+.pytest_cache/
+.ssot/cache/
+.ssot/reports/
+*.toml.lock

@@ -1,0 +1,21 @@
+name: Validate
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --locked --python 3.11
+      - run: uv run --locked ssot test run . --ids tst:package-index.contract tst:package-index.tooling
+      - run: uv run --locked package-index validate
+      - run: uv run --locked ssot validate .
+      - run: uv build --all-packages
