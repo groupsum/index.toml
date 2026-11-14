@@ -10,8 +10,16 @@ permissions:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on:
+      group: shortlived
+      labels: [self-hosted, Linux, X64]
     steps:
+      - name: Verify short-lived runner
+        shell: bash
+        run: |
+          test "$RUNNER_ENVIRONMENT" = self-hosted
+          test "$RUNNER_OS" = Linux
+          printf 'Runner: %s (%s)\n' "$RUNNER_NAME" "$RUNNER_ARCH"
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v7
       - run: uv sync --locked --python 3.11
