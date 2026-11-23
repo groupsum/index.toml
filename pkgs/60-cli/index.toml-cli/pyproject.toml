@@ -12,7 +12,7 @@ classifiers = [
     "Programming Language :: Python :: 3.15",
 ]
 dependencies = [
-    "filelock>=3.16,<4",
+    "portalocker>=4.3,<5",
     "index.toml-adapter-cargo>=0.3.0,<0.4",
     "index.toml-adapter-pnpm>=0.3.0,<0.4",
     "index.toml-adapter-python>=0.3.0,<0.4",

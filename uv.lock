@@ -73,15 +73,6 @@ wheels = [
 ]
 
 [[package]]
-name = "filelock"
-version = "3.32.7"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/0f/59/e19834834cb01a32febfbb0f8a23a9088088f5d45991824ff2bc3b5e8acb/filelock-3.32.7.tar.gz", hash = "sha256:37b8a3d9811b0f9aef7e5ec5c71bb320de52df51e6ca9bcd6f5ad81187660da7", size = 225154, upload-time = "2026-09-16T00:24:20.907Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/15/df/31098c5aeb4d966b553641472bd55fcf5fdfac953549894b8a765ba44e91/filelock-3.32.7-py3-none-any.whl", hash = "sha256:65ff0d0190ea42038b32bda4b77834fb05be2cad4c5b9b01aa4dfb3614536e52", size = 100157, upload-time = "2026-09-16T00:24:19.543Z" },
-]
-
-[[package]]
 name = "index-toml"
 version = "0.3.0"
 source = { editable = "pkgs/70-facade/index.toml" }
@@ -144,21 +135,21 @@ name = "index-toml-cli"
 version = "0.3.0"
 source = { editable = "pkgs/60-cli/index.toml-cli" }
 dependencies = [
-    { name = "filelock" },
     { name = "index-toml-adapter-cargo" },
     { name = "index-toml-adapter-pnpm" },
     { name = "index-toml-adapter-python" },
     { name = "index-toml-core" },
+    { name = "portalocker" },
     { name = "tomlkit" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "filelock", specifier = ">=3.16,<4" },
     { name = "index-toml-adapter-cargo", editable = "pkgs/20-adapters/index.toml-adapter-cargo" },
     { name = "index-toml-adapter-pnpm", editable = "pkgs/20-adapters/index.toml-adapter-pnpm" },
     { name = "index-toml-adapter-python", editable = "pkgs/20-adapters/index.toml-adapter-python" },
     { name = "index-toml-core", editable = "pkgs/10-core/index.toml-core" },
+    { name = "portalocker", specifier = ">=4.3,<5" },
     { name = "tomlkit", specifier = ">=0.13,<1" },
 ]
 
@@ -182,15 +173,15 @@ name = "index-toml-core"
 version = "0.3.0"
 source = { editable = "pkgs/10-core/index.toml-core" }
 dependencies = [
-    { name = "filelock" },
     { name = "index-toml-contracts" },
+    { name = "portalocker" },
     { name = "tomlkit" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "filelock", specifier = ">=3.16,<4" },
     { name = "index-toml-contracts", editable = "pkgs/00-contracts/index.toml-contracts" },
+    { name = "portalocker", specifier = ">=4.3,<5" },
     { name = "tomlkit", specifier = ">=0.13,<1" },
 ]
 
@@ -339,6 +330,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/bf/db/7fc19e6f2dc92a966727031389fc2e08b558f0f25eb7403c1119ad4713cd/pluggy-1.7.0.tar.gz", hash = "sha256:d1eaa46ebb595891b860ab086b4d09c8588af65ebd4361b8e8f4bb8920b90ba8", size = 123304, upload-time = "2026-10-15T09:50:58.343Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/40/9e/2b38731e0fc536806f16490e1a12d7f0dc2a1235aa8cc07bcc75416a7daa/pluggy-1.7.0-py3-none-any.whl", hash = "sha256:7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec", size = 27082, upload-time = "2026-10-15T09:50:56.808Z" },
+]
+
+[[package]]
+name = "portalocker"
+version = "4.4.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/7f/d9/586fb0510fdfbd95a86f9d5c5046463aca41a55f6573d1a5a082a62e0acb/portalocker-4.4.2.tar.gz", hash = "sha256:7ac85bb2aa3c7873bf2ac72586fc6154afa4671ac786994a16617a6b7ccb3e5e", size = 310698, upload-time = "2026-10-28T00:24:58.214Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e8/43/bca094221a0f9f592fe1e982d090a92075aa302ecaa92c94cc6268a39b2c/portalocker-4.4.2-py3-none-any.whl", hash = "sha256:e661b91af34fc1806740f8e0e42990fe55cd85cbae55675ac48a400a9656a51b", size = 129702, upload-time = "2026-10-28T00:24:56.625Z" },
 ]
 
 [[package]]

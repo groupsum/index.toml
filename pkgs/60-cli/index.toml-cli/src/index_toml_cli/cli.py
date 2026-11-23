@@ -6,7 +6,7 @@ from datetime import date, datetime, time
 from dataclasses import asdict
 from pathlib import Path
 
-from filelock import Timeout
+from portalocker.exceptions import LockException
 from tomlkit.exceptions import TOMLKitError
 
 from index_toml_core import IndexFile
@@ -120,7 +120,7 @@ def main(argv: list[str] | None = None) -> int:
                 else:
                     method = getattr(index, f"{options.action}_{kind}")
                     result = method(options.id, **getattr(options, "fields", {}))
-    except (OSError, ValueError, KeyError, TypeError, Timeout, TOMLKitError) as error:
+    except (OSError, ValueError, KeyError, TypeError, LockException, TOMLKitError) as error:
         parser.exit(1, f"index-toml: {error}\n")
     if result is not None:
         print(json.dumps(result, indent=2, ensure_ascii=False, default=_json_toml_scalar))

@@ -5,6 +5,7 @@ import pytest
 from index_toml import IndexFile, IndexValidationError
 from index_toml.cli import main
 from index_toml_cli import main as cli_main
+from portalocker.exceptions import LockException
 
 
 def test_file_crud_and_sorting(tmp_path):
@@ -30,6 +31,23 @@ def test_file_crud_and_sorting(tmp_path):
     index.delete_layer("app")
     index.delete_layer("base")
     assert index.read() == {"schema_version": "1.0.0", "layers": [], "packages": []}
+
+
+def test_index_lock_blocks_a_second_writer_until_release(tmp_path):
+    path = tmp_path / "nested" / "index.toml"
+    index = IndexFile(path)
+    index.initialize()
+    competing_index = IndexFile(path)
+    competing_index._lock.timeout = 0
+    original = path.read_bytes()
+
+    with index._lock:
+        with pytest.raises(LockException):
+            competing_index.add_layer("base", order=0)
+        assert path.read_bytes() == original
+
+    competing_index.add_layer("base", order=0)
+    assert index.get_layer("base") == {"id": "base", "order": 0}
 
 
 def test_invalid_mutations_leave_original_bytes(tmp_path):

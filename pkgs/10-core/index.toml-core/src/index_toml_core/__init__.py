@@ -5,8 +5,8 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 import tomlkit
-from filelock import FileLock
 from index_toml_contracts import SCHEMA_VERSION, IndexValidationError, load, loads
+from portalocker import Lock
 
 __all__ = ["IndexFile", "IndexValidationError", "load", "loads"]
 
@@ -16,10 +16,11 @@ class IndexFile:
 
     def __init__(self, path: str | Path = "pkgs/index.toml"):
         self.path = Path(path).resolve()
-        self._lock = FileLock(f"{self.path}.lock", timeout=10)
+        self._lock = Lock(f"{self.path}.lock", mode="a", timeout=10)
 
     def initialize(self) -> None:
         """Create an empty v1 index at an unused path."""
+        self.path.parent.mkdir(parents=True, exist_ok=True)
         with self._lock:
             if self.path.exists():
                 raise FileExistsError(self.path)
