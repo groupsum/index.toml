@@ -153,7 +153,7 @@ jobs:
         run: |
           uv venv --python 3.14 "$RUNNER_TEMP/pypi-smoke"
           for attempt in {1..12}; do
-            if uv pip install --refresh --default-index https://pypi.org/simple/ --python "$RUNNER_TEMP/pypi-smoke/bin/python" "index.toml==0.3.0"; then
+            if uv pip install --refresh --default-index https://pypi.org/simple/ --python "$RUNNER_TEMP/pypi-smoke/bin/python" "index.toml==0.3.1"; then
               break
             fi
             if [[ "$attempt" == 12 ]]; then

@@ -1,6 +1,6 @@
 [project]
 name = "index.toml-adapter-cargo"
-version = "0.3.0"
+version = "0.3.1"
 description = "Workspace discovery adapter for Cargo"
 requires-python = ">=3.10,<3.16"
 classifiers = [
@@ -12,7 +12,7 @@ classifiers = [
     "Programming Language :: Python :: 3.15",
 ]
 dependencies = [
-    "index.toml-contracts>=0.3.0,<0.4",
+    "index.toml-contracts>=0.3.1,<0.4",
 ]
 
 [project.urls]
