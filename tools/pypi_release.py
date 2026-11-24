@@ -22,7 +22,7 @@ PROJECTS = (
     "index-toml-contracts", "index-toml-core", "index-toml-adapter-python",
     "index-toml-adapter-cargo", "index-toml-adapter-pnpm", "index-toml-cli", "index-toml",
 )
-VERSION = "0.3.1"
+VERSION = "0.3.2"
 REQUIRES_PYTHON = ">=3.10,<3.16"
 INVENTORY = "inventory.json"
 CONTRACTS = {"index-toml-contracts"}
@@ -138,7 +138,7 @@ def smoke(scripts):
     subprocess.run([
         scripts / "python", "-c",
         "from importlib.metadata import version; import sys; "
-        "assert all(version(name) == '0.3.1' for name in sys.argv[1:])",
+        "assert all(version(name) == '0.3.2' for name in sys.argv[1:])",
         *PROJECTS,
     ], check=True, cwd=scripts)
     with tempfile.TemporaryDirectory() as directory:
