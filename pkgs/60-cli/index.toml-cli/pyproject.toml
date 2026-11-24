@@ -1,6 +1,6 @@
 [project]
 name = "index.toml-cli"
-version = "0.3.1"
+version = "0.3.2"
 description = "Command-line interface for ecosystem-neutral package indexes"
 requires-python = ">=3.10,<3.16"
 classifiers = [
@@ -13,10 +13,10 @@ classifiers = [
 ]
 dependencies = [
     "portalocker>=4.3,<5",
-    "index.toml-adapter-cargo>=0.3.1,<0.4",
-    "index.toml-adapter-pnpm>=0.3.1,<0.4",
-    "index.toml-adapter-python>=0.3.1,<0.4",
-    "index.toml-core>=0.3.1,<0.4",
+    "index.toml-adapter-cargo>=0.3.2,<0.4",
+    "index.toml-adapter-pnpm>=0.3.2,<0.4",
+    "index.toml-adapter-python>=0.3.2,<0.4",
+    "index.toml-core>=0.3.2,<0.4",
     "tomlkit>=0.13,<1",
 ]
 
