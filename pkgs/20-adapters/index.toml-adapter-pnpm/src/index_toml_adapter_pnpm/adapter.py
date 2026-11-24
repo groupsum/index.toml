@@ -1,13 +1,17 @@
 """Discover pnpm projects and explicitly local package references."""
 
 import json
+import sys
 from pathlib import Path
 
 import yaml
 from index_toml_contracts.workspace import (
     WorkspaceDependency, WorkspaceDiagnostic, WorkspaceMember, WorkspaceSnapshot,
 )
-from wcmatch import glob
+if sys.version_info < (3, 11):
+    from ._compat.wcmatch import glob
+else:
+    from wcmatch import glob
 
 
 class PnpmWorkspaceAdapter:
