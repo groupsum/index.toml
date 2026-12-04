@@ -34,9 +34,7 @@ concurrency:
 jobs:
   build:
     if: github.ref == 'refs/heads/master' && inputs.project == 'build'
-    runs-on:
-      group: shortlived
-      labels: [self-hosted, Linux, X64]
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       actions: read
@@ -62,9 +60,7 @@ jobs:
 
   stage:
     if: github.ref == 'refs/heads/master' && inputs.project != 'build' && !inputs.verify-only
-    runs-on:
-      group: shortlived
-      labels: [self-hosted, Linux, X64]
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       actions: read
@@ -106,9 +102,7 @@ jobs:
 
   publish:
     needs: stage
-    runs-on:
-      group: shortlived
-      labels: [self-hosted, Linux, X64]
+    runs-on: ubuntu-24.04
     environment: ${{ inputs.project == 'index-toml-contracts' && 'pypi' || format('pypi-{0}', inputs.project) }}
     permissions:
       contents: read
@@ -129,9 +123,7 @@ jobs:
   verify:
     needs: publish
     if: always() && !cancelled() && github.ref == 'refs/heads/master' && (needs.publish.result == 'success' || (inputs.verify-only && inputs.project == 'index-toml'))
-    runs-on:
-      group: shortlived
-      labels: [self-hosted, Linux, X64]
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       actions: read
