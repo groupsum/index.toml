@@ -7,9 +7,32 @@ description = "Development workspace for ecosystem-neutral package indexes"
 requires-python = ">=3.10,<3.16"
 dependencies = []
 readme = "README.md"
+keywords = [
+    "monorepo",
+    "package inventory",
+    "dependency policy",
+    "workspace reconciliation",
+    "toml",
+    "uv",
+]
+classifiers = [
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Software Development :: Build Tools",
+]
 
 [project.urls]
 Repository = "https://github.com/groupsum/index.toml"
+Documentation = "https://github.com/groupsum/index.toml/blob/master/docs/usage.md"
+Issues = "https://github.com/groupsum/index.toml/issues"
 
 [tool.uv]
 package = false
