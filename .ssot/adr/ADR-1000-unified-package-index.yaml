@@ -4,14 +4,19 @@ id: "adr:1000"
 number: 1000
 slug: "unified-package-index"
 title: "Unify package indexing and layer policy"
-status: "accepted"
+status: "superseded"
 origin: "repo-local"
 decision_date: null
 tags: []
 summary: "Use one lowercase index.toml per repository. The canonical location is pkgs/index.toml, and indexed paths are relative to the repository root. Each repository chooses its own layer identifiers, numbers, and physical layout."
 supersedes: []
-superseded_by: []
-status_notes: []
+superseded_by:
+  - "adr:1003"
+status_notes:
+  -
+    status: "superseded"
+    note: "Adopt the root inventory and retain the legacy path for existing consumers."
+    at: "2026-12-04T13:21:07Z"
 references: []
 body: |-
   Use one lowercase index.toml per repository. The canonical location is pkgs/index.toml, and indexed paths are relative to the repository root. Each repository chooses its own layer identifiers, numbers, and physical layout.

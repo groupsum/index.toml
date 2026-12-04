@@ -1,0 +1,85 @@
+[project]
+authors = [{ name = "Jacob Stewart" }]
+license = "Apache-2.0 AND MIT"
+readme = "README.md"
+license-files = ["LICENSE", "NOTICE", "src/**/LICENSE.md"]
+name = "index.toml-adapter-pnpm"
+version = "0.3.2"
+description = "Workspace discovery adapter for Pnpm"
+requires-python = ">=3.10,<3.16"
+classifiers = [
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+    "index.toml-contracts>=0.3.2,<0.4",
+    "PyYAML>=6,<7",
+    "wcmatch>=12.0.4,<13; python_version >= '3.11'",
+    "regex==2026.9.29; python_version < '3.11'",
+]
+
+[project.urls]
+Repository = "https://github.com/groupsum/index.toml"
+
+[tool.uv]
+cache-keys = [{ file = "pyproject.toml" }, { file = "src/**/*" }]
+
+[tool.uv.sources]
+"index.toml-contracts" = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.9,<1"]
+build-backend = "uv_build"
+
+[tool.readme_standards]
+policy = "package-guide-v1"
+readme = "README.md"
+brand = "index-toml"
+brand_catalog = "../../../docs/brands.toml"
+repository = "https://github.com/groupsum/index.toml"
+ref = "master"
+package_path = "pkgs/020-adapters/index.toml-adapter-pnpm"
+layer = "adapters"
+lifecycle = "experimental"
+license_file = "LICENSE"
+notice_file = "NOTICE"
+
+[tool.readme_standards.distributions.pypi]
+name = "index.toml-adapter-pnpm"
+published = true
+
+[tool.readme_standards.examples.quick_start]
+source = "examples/quick_start.py"
+language = "python"
+expected_exit_code = 0
+test = "tests/test_index_toml_adapter_pnpm_installed.py"
+
+[tool.readme_standards.examples.usage]
+source = "examples/usage.py"
+language = "python"
+expected_exit_code = 0
+test = "tests/test_index_toml_adapter_pnpm_installed.py"
+
+[tool.readme_standards.statuses.readme]
+label = "CI gate"
+url = "https://github.com/groupsum/index.toml/actions/workflows/validate.yml"
+
+[tool.readme_standards.statuses.tests]
+label = "repository CI"
+url = "https://github.com/groupsum/index.toml/actions/workflows/validate.yml"
+
+[tool.readme_standards.statuses.certification]
+label = "not applicable"
+url = "https://github.com/groupsum/index.toml/blob/master/.ssot/registry.json"
+
+[tool.readme_standards.statuses.governance]
+label = "repository policy"
+url = "https://github.com/groupsum/index.toml/blob/master/.ssot/registry.json"
+
+[tool.readme_standards.statuses.evidence]
+label = "validation results"
+url = "https://github.com/groupsum/index.toml/actions/workflows/validate.yml"

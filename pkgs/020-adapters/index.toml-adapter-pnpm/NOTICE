@@ -1,0 +1,8 @@
+index.toml-adapter-pnpm
+
+Copyright 2026 Jacob Stewart and contributors.
+Original project code is distributed under Apache-2.0. See LICENSE.
+
+The pnpm adapter bundles compatibility copies of bracex and wcmatch.
+Copyright (c) 2018–2026 Isaac Muse. The copies retain their MIT license.
+See their bundled LICENSE.md files.

@@ -4,14 +4,18 @@ on:
   push:
     branches: [master]
   pull_request:
+    branches: [master]
+  merge_group:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  validate:
-    name: Python ${{ matrix.python }}
+  workspace:
+    name: Workspace pytest (Python ${{ matrix.python }})
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -19,16 +23,132 @@ jobs:
     env:
       UV_PYTHON: ${{ matrix.python }}
     steps:
-      - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v7
-      - run: uv sync --locked --no-editable
-      - run: uv run --locked --no-editable pytest
-      - run: uv run --locked --no-editable index-toml validate
-      - run: uv run --locked --no-editable index-toml-cli validate
-      - run: uv run --locked --no-editable index-toml check --workspace-root . --adapter python
-      - run: uv build --all-packages
-      - if: matrix.python == '3.14'
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: "0.13.6"
+          enable-cache: false
+      - run: uv run --locked --all-packages pytest -q
+
+  policy:
+    name: ${{ matrix.gate }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        gate: [Package index, README standards, Ruff, ty, SSOT validation, SSOT linked tests]
+    env:
+      UV_PYTHON: "3.12"
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: "0.13.6"
+          enable-cache: false
+      - if: matrix.gate == 'Package index'
         run: |
-          uv run --locked --group governance ssot validate .
-          uv run --locked --group governance ssot test run . --ids tst:package-index.contract tst:package-index.tooling
-          uv run --locked --group governance ssot test run . --ids tst:package-index.workspace-adapter-contract tst:package-index.workspace-adapter-python tst:package-index.workspace-adapter-cargo tst:package-index.workspace-adapter-pnpm tst:package-index.workspace-discovery tst:package-index.workspace-check tst:package-index.workspace-reconciliation-robustness
+          uv run --locked index-toml validate
+          uv run --locked index-toml-cli validate
+          uv run --locked index-toml check --workspace-root . --adapter python
+      - if: matrix.gate == 'README standards'
+        run: uv run --locked readme-standards check --root . --all
+      - if: matrix.gate == 'Ruff'
+        run: uv run --locked python tools/check_quality.py ruff
+      - if: matrix.gate == 'ty'
+        run: uv run --locked --all-packages python tools/check_quality.py ty
+      - if: matrix.gate == 'SSOT validation'
+        run: uv run --locked ssot validate .
+      - if: matrix.gate == 'SSOT linked tests'
+        run: |
+          uv run --locked ssot test run . --ids \
+            tst:package-index.contract tst:package-index.tooling \
+            tst:package-index.workspace-adapter-contract tst:package-index.workspace-adapter-python \
+            tst:package-index.workspace-adapter-cargo tst:package-index.workspace-adapter-pnpm \
+            tst:package-index.workspace-discovery tst:package-index.workspace-check \
+            tst:package-index.workspace-reconciliation-robustness \
+            --evidence-output "$RUNNER_TEMP/linked-tests.json"
+          jq -e '.summary.total > 0 and .summary.passed == .summary.total' "$RUNNER_TEMP/linked-tests.json"
+      - if: matrix.gate == 'SSOT linked tests' && always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: index-toml-ssot-linked-tests
+          path: ${{ runner.temp }}/linked-tests.json
+          if-no-files-found: error
+
+  build:
+    name: Build candidate wheels and sdists
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      UV_PYTHON: "3.12"
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: "0.13.6"
+          enable-cache: false
+      - run: uv lock --check
+      - run: uv build --all-packages --no-sources --out-dir "$RUNNER_TEMP/index-toml-dists"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: index-toml-dists
+          path: ${{ runner.temp }}/index-toml-dists
+          if-no-files-found: error
+
+  installed:
+    name: Installed distributions (Python ${{ matrix.python }})
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
+    env:
+      UV_PYTHON: ${{ matrix.python }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: "0.13.6"
+          enable-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: index-toml-dists
+          path: ${{ runner.temp }}/index-toml-dists
+      - run: |
+          uv run --locked pytest -q tests/test_release_wheels.py \
+            --release-wheel-dir "$RUNNER_TEMP/index-toml-dists" \
+            --basetemp "$RUNNER_TEMP/index-toml-installed" \
+            --junitxml "$RUNNER_TEMP/index-toml-installed.xml"
+      - if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: installed-distributions-py${{ matrix.python }}
+          path: ${{ runner.temp }}/index-toml-installed.xml
+          if-no-files-found: error
+
+  required:
+    name: Required monorepo checks
+    if: always()
+    needs: [workspace, policy, build, installed]
+    runs-on: ubuntu-24.04
+    steps:
+      - env:
+          WORKSPACE: ${{ needs.workspace.result }}
+          POLICY: ${{ needs.policy.result }}
+          BUILD: ${{ needs.build.result }}
+          INSTALLED: ${{ needs.installed.result }}
+        run: |
+          for result in "$WORKSPACE" "$POLICY" "$BUILD" "$INSTALLED"; do
+            test "$result" = success || exit 1
+          done
