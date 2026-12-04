@@ -4,7 +4,7 @@ license = "Apache-2.0"
 readme = "README.md"
 license-files = ["LICENSE", "NOTICE"]
 name = "index.toml-adapter-python"
-version = "0.3.2"
+version = "0.3.3"
 description = "Workspace discovery adapter for Python"
 requires-python = ">=3.10,<3.16"
 classifiers = [
@@ -16,7 +16,7 @@ classifiers = [
     "Programming Language :: Python :: 3.15",
 ]
 dependencies = [
-    "index.toml-contracts>=0.3.2,<0.4",
+    "index.toml-contracts>=0.3.3,<0.4",
     "packaging>=24,<27",
 ]
 
