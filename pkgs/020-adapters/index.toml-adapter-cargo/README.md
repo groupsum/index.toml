@@ -239,6 +239,8 @@ The facade installs the CLI and core. The CLI installs the built-in adapters. Th
 ### Project Links
 
 <!-- readme-standards:begin project-links -->
+- [Documentation](https://github.com/groupsum/index.toml/blob/master/pkgs/020-adapters/index.toml-adapter-cargo/README.md)
+- [Issues](https://github.com/groupsum/index.toml/issues)
 - [Repository](https://github.com/groupsum/index.toml)
 - [pypi: index.toml-adapter-cargo](https://pypi.org/project/index.toml-adapter-cargo/)
 <!-- readme-standards:end project-links -->

@@ -7,13 +7,26 @@ name = "index.toml-core"
 version = "0.3.3"
 description = "File-backed editor for ecosystem-neutral package indexes"
 requires-python = ">=3.10,<3.16"
+keywords = [
+    "monorepo",
+    "package inventory",
+    "catalog editing",
+    "dependency policy",
+    "toml",
+]
 classifiers = [
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3.15",
+    "Topic :: Software Development :: Build Tools",
+    "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 dependencies = [
     "portalocker>=4.3,<5",
@@ -23,6 +36,8 @@ dependencies = [
 
 [project.urls]
 Repository = "https://github.com/groupsum/index.toml"
+Documentation = "https://github.com/groupsum/index.toml/blob/master/pkgs/010-core/index.toml-core/README.md"
+Issues = "https://github.com/groupsum/index.toml/issues"
 
 [tool.uv]
 cache-keys = [{ file = "pyproject.toml" }, { file = "src/**/*" }]
