@@ -4,7 +4,7 @@ license = "Apache-2.0"
 readme = "README.md"
 license-files = ["LICENSE", "NOTICE"]
 name = "index.toml-adapter-cargo"
-version = "0.3.3"
+version = "0.3.4"
 description = "Workspace discovery adapter for Cargo"
 requires-python = ">=3.10,<3.16"
 keywords = [
@@ -29,7 +29,7 @@ classifiers = [
     "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 dependencies = [
-    "index.toml-contracts>=0.3.3,<0.4",
+    "index.toml-contracts>=0.3.4,<0.4",
 ]
 
 [project.urls]

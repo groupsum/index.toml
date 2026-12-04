@@ -4,7 +4,7 @@ license = "Apache-2.0 AND MIT"
 readme = "README.md"
 license-files = ["LICENSE", "NOTICE", "src/**/LICENSE.md"]
 name = "index.toml-adapter-pnpm"
-version = "0.3.3"
+version = "0.3.4"
 description = "Workspace discovery adapter for Pnpm"
 requires-python = ">=3.10,<3.16"
 keywords = [
@@ -29,7 +29,7 @@ classifiers = [
     "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 dependencies = [
-    "index.toml-contracts>=0.3.3,<0.4",
+    "index.toml-contracts>=0.3.4,<0.4",
     "PyYAML>=6,<7",
     "wcmatch>=12.0.4,<13; python_version >= '3.11'",
     "regex==2026.9.29; python_version < '3.11'",

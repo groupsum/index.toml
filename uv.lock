@@ -59,7 +59,7 @@ wheels = [
 
 [[package]]
 name = "index-toml"
-version = "0.3.3"
+version = "0.3.4"
 source = { editable = "pkgs/070-facade/index.toml" }
 dependencies = [
     { name = "index-toml-cli" },
@@ -74,7 +74,7 @@ requires-dist = [
 
 [[package]]
 name = "index-toml-adapter-cargo"
-version = "0.3.3"
+version = "0.3.4"
 source = { editable = "pkgs/020-adapters/index.toml-adapter-cargo" }
 dependencies = [
     { name = "index-toml-contracts" },
@@ -85,7 +85,7 @@ requires-dist = [{ name = "index-toml-contracts", editable = "pkgs/000-contracts
 
 [[package]]
 name = "index-toml-adapter-pnpm"
-version = "0.3.3"
+version = "0.3.4"
 source = { editable = "pkgs/020-adapters/index.toml-adapter-pnpm" }
 dependencies = [
     { name = "index-toml-contracts" },
@@ -104,7 +104,7 @@ requires-dist = [
 
 [[package]]
 name = "index-toml-adapter-python"
-version = "0.3.3"
+version = "0.3.4"
 source = { editable = "pkgs/020-adapters/index.toml-adapter-python" }
 dependencies = [
     { name = "index-toml-contracts" },
@@ -119,7 +119,7 @@ requires-dist = [
 
 [[package]]
 name = "index-toml-cli"
-version = "0.3.3"
+version = "0.3.4"
 source = { editable = "pkgs/060-cli/index.toml-cli" }
 dependencies = [
     { name = "index-toml-adapter-cargo" },
@@ -142,7 +142,7 @@ requires-dist = [
 
 [[package]]
 name = "index-toml-contracts"
-version = "0.3.3"
+version = "0.3.4"
 source = { editable = "pkgs/000-contracts/index.toml-contracts" }
 dependencies = [
     { name = "jsonschema" },
@@ -157,7 +157,7 @@ requires-dist = [
 
 [[package]]
 name = "index-toml-core"
-version = "0.3.3"
+version = "0.3.4"
 source = { editable = "pkgs/010-core/index.toml-core" }
 dependencies = [
     { name = "index-toml-contracts" },
@@ -174,7 +174,7 @@ requires-dist = [
 
 [[package]]
 name = "index-toml-workspace"
-version = "0.3.3"
+version = "0.3.4"
 source = { virtual = "." }
 
 [package.dev-dependencies]
