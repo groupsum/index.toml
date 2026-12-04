@@ -1,28 +1,102 @@
 [project]
+authors = [{ name = "Jacob Stewart" }]
+license = "Apache-2.0"
 name = "index.toml-workspace"
 version = "0.3.2"
+description = "Development workspace for ecosystem-neutral package indexes"
 requires-python = ">=3.10,<3.16"
+dependencies = []
+readme = "README.md"
+
+[project.urls]
+Repository = "https://github.com/groupsum/index.toml"
 
 [tool.uv]
 package = false
 
 [tool.uv.workspace]
-members = ["pkgs/00-contracts/*", "pkgs/10-core/*", "pkgs/20-adapters/*", "pkgs/60-cli/*", "pkgs/70-facade/*"]
+members = ["pkgs/*/*"]
 
 [dependency-groups]
-dev = [
-    "index.toml",
-    "pytest>=8",
-]
 governance = [
-    "ssot-registry==0.2.26",
+    "index.toml",
+    "ssot-registry==0.3.0; python_version >= '3.11'",
+    "readme-standards==0.1.6; python_version >= '3.11'",
 ]
-
-[tool.uv.dependency-groups]
-governance = { requires-python = ">=3.10,<3.15" }
+test = [
+    "pytest>=8",
+    "packaging>=24.2",
+    "license-gate==0.1.0; python_version < '3.15'",
+]
+lint = ["ruff==0.17.6", "ty==1.1.0"]
+dev = [
+    { include-group = "governance" },
+    { include-group = "test" },
+    { include-group = "lint" },
+]
 
 [tool.uv.sources]
 "index.toml" = { workspace = true }
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "pkgs"]
+addopts = ["--import-mode=importlib"]
+
+[tool.ruff]
+extend-exclude = ["pkgs/020-adapters/index.toml-adapter-pnpm/src/index_toml_adapter_pnpm/_compat", "tests/fixtures"]
+
+[tool.ruff.lint]
+extend-select = ["ANN"]
+
+[tool.ty.src]
+exclude = ["pkgs/020-adapters/index.toml-adapter-pnpm/src/index_toml_adapter_pnpm/_compat", "tests/fixtures"]
+
+[tool.readme_standards]
+policy = "package-guide-v1"
+readme = "README.md"
+brand = "index-toml"
+brand_catalog = "docs/brands.toml"
+repository = "https://github.com/groupsum/index.toml"
+ref = "master"
+package_path = "."
+layer = "workspace"
+lifecycle = "experimental"
+license_file = "LICENSE"
+notice_file = "NOTICE"
+exclude = ["tests/fixtures"]
+
+[tool.readme_standards.distributions.pypi]
+name = "index.toml-workspace"
+published = false
+
+[tool.readme_standards.examples.quick_start]
+source = "examples/quick_start.py"
+language = "python"
+expected_exit_code = 0
+test = "tests/test_contract.py"
+
+[tool.readme_standards.examples.usage]
+source = "examples/usage.py"
+language = "python"
+expected_exit_code = 0
+test = "tests/test_contract.py"
+
+[tool.readme_standards.statuses.readme]
+label = "CI gate"
+url = "https://github.com/groupsum/index.toml/actions/workflows/validate.yml"
+
+[tool.readme_standards.statuses.tests]
+label = "repository CI"
+url = "https://github.com/groupsum/index.toml/actions/workflows/validate.yml"
+
+[tool.readme_standards.statuses.certification]
+label = "not applicable"
+url = "https://github.com/groupsum/index.toml/blob/master/.ssot/registry.json"
+
+[tool.readme_standards.statuses.governance]
+label = "repository policy"
+url = "https://github.com/groupsum/index.toml/blob/master/.ssot/registry.json"
+
+[tool.readme_standards.statuses.evidence]
+label = "validation results"
+url = "https://github.com/groupsum/index.toml/actions/workflows/validate.yml"

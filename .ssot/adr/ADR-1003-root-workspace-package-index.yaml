@@ -1,0 +1,22 @@
+schema_version: "0.8.0"
+kind: "adr"
+id: "adr:1003"
+number: 1003
+slug: "root-workspace-package-index"
+title: "Adopt the root workspace package index"
+status: "accepted"
+origin: "repo-local"
+decision_date: null
+tags: []
+summary: "The workspace inventory lives at the repository root as index.toml and uses schema 1.1.0. Record paths remain relative to the workspace root. Numbered package layers share one uv lock, with a virtual tooling project and independent native, installed-artifact, and SSOT-linked checks. The runtime continues to read both released schema versions. IndexFile and both command line entry points prefer an existing root index and fall back to pkgs/index.toml for older repositories. New indexes created by the tool still use schema 1.0.0 by default."
+supersedes:
+  - "adr:1000"
+superseded_by: []
+status_notes:
+  -
+    status: "accepted"
+    note: "Adopt the root inventory and retain the legacy path for existing consumers."
+    at: "2026-12-04T13:21:07Z"
+references: []
+body: |-
+  The workspace inventory lives at the repository root as index.toml and uses schema 1.1.0. Record paths remain relative to the workspace root. Numbered package layers share one uv lock, with a virtual tooling project and independent native, installed-artifact, and SSOT-linked checks. The runtime continues to read both released schema versions. IndexFile and both command line entry points prefer an existing root index and fall back to pkgs/index.toml for older repositories. New indexes created by the tool still use schema 1.0.0 by default.

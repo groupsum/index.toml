@@ -1,0 +1,88 @@
+schema_version = "1.1.0"
+
+[[layers]]
+id = "000-contracts"
+order = 0
+description = "Portable schema and semantic validation contract."
+
+[[layers]]
+id = "010-core"
+order = 10
+description = "File-backed package index editing."
+
+[[layers]]
+id = "020-adapters"
+order = 20
+description = "Read-only workspace manifest discovery."
+
+[[layers]]
+id = "060-cli"
+order = 60
+description = "Command-line interface for package index operations."
+
+[[layers]]
+id = "070-facade"
+order = 70
+description = "Python API and CLI for editing package indexes."
+
+[[packages]]
+id = "index.toml-contracts"
+layer = "000-contracts"
+order = 0
+path = "pkgs/000-contracts/index.toml-contracts"
+ecosystem = "pypi"
+name = "index.toml-contracts"
+
+[[packages]]
+id = "index.toml-core"
+layer = "010-core"
+order = 0
+path = "pkgs/010-core/index.toml-core"
+ecosystem = "pypi"
+name = "index.toml-core"
+dependencies = ["index.toml-contracts"]
+
+[[packages]]
+id = "index.toml-adapter-cargo"
+layer = "020-adapters"
+order = 0
+path = "pkgs/020-adapters/index.toml-adapter-cargo"
+ecosystem = "pypi"
+name = "index.toml-adapter-cargo"
+dependencies = ["index.toml-contracts"]
+
+[[packages]]
+id = "index.toml-adapter-pnpm"
+layer = "020-adapters"
+order = 0
+path = "pkgs/020-adapters/index.toml-adapter-pnpm"
+ecosystem = "pypi"
+name = "index.toml-adapter-pnpm"
+dependencies = ["index.toml-contracts"]
+
+[[packages]]
+id = "index.toml-adapter-python"
+layer = "020-adapters"
+order = 0
+path = "pkgs/020-adapters/index.toml-adapter-python"
+ecosystem = "pypi"
+name = "index.toml-adapter-python"
+dependencies = ["index.toml-contracts"]
+
+[[packages]]
+id = "index.toml-cli"
+layer = "060-cli"
+order = 0
+path = "pkgs/060-cli/index.toml-cli"
+ecosystem = "pypi"
+name = "index.toml-cli"
+dependencies = ["index.toml-adapter-cargo", "index.toml-adapter-pnpm", "index.toml-adapter-python", "index.toml-core"]
+
+[[packages]]
+id = "index.toml"
+layer = "070-facade"
+order = 0
+path = "pkgs/070-facade/index.toml"
+ecosystem = "pypi"
+name = "index.toml"
+dependencies = ["index.toml-cli", "index.toml-core"]

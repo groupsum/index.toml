@@ -1,0 +1,5 @@
+[brands.index-toml]
+name = "index.toml"
+homepage = "https://github.com/groupsum/index.toml"
+logo_url = "https://raw.githubusercontent.com/groupsum/index.toml/master/docs/assets/index-toml.png"
+logo_alt = "index.toml logo showing a validated package index over stacked layers"

@@ -26,22 +26,22 @@ def mixed():
 
 def test_bundled_schema_and_repository_index():
     Draft202012Validator.check_schema(schema())
-    path = Path(__file__).parents[1] / "pkgs/index.toml"
+    path = Path(__file__).parents[1] / "index.toml"
     index = load(path)
-    assert index["schema_version"] == "1.0.0"
+    assert index["schema_version"] == "1.1.0"
     assert [(layer["id"], layer["order"]) for layer in index["layers"]] == [
-        ("contracts", 0), ("core", 10), ("adapters", 20), ("cli", 60), ("facade", 70),
+        ("000-contracts", 0), ("010-core", 10), ("020-adapters", 20), ("060-cli", 60), ("070-facade", 70),
     ]
     assert [(package["id"], package["layer"]) for package in index["packages"]] == [
-        ("index.toml-contracts", "contracts"),
-        ("index.toml-core", "core"),
-        ("index.toml-adapter-cargo", "adapters"),
-        ("index.toml-adapter-pnpm", "adapters"),
-        ("index.toml-adapter-python", "adapters"),
-        ("index.toml-cli", "cli"),
-        ("index.toml", "facade"),
+        ("index.toml-contracts", "000-contracts"),
+        ("index.toml-core", "010-core"),
+        ("index.toml-adapter-cargo", "020-adapters"),
+        ("index.toml-adapter-pnpm", "020-adapters"),
+        ("index.toml-adapter-python", "020-adapters"),
+        ("index.toml-cli", "060-cli"),
+        ("index.toml", "070-facade"),
     ]
-    assert all((path.parents[1] / package["path"]).is_dir() for package in index["packages"])
+    assert all((path.parent / package["path"]).is_dir() for package in index["packages"])
     validate(mixed())
 
 
