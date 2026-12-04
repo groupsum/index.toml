@@ -125,7 +125,17 @@ jobs:
         with:
           name: index-toml-dists
           path: ${{ runner.temp }}/index-toml-dists
-      - run: uv run --locked pytest -q tests/test_release_wheels.py --release-wheel-dir "$RUNNER_TEMP/index-toml-dists" --basetemp "$RUNNER_TEMP/index-toml-installed"
+      - run: |
+          uv run --locked pytest -q tests/test_release_wheels.py \
+            --release-wheel-dir "$RUNNER_TEMP/index-toml-dists" \
+            --basetemp "$RUNNER_TEMP/index-toml-installed" \
+            --junitxml "$RUNNER_TEMP/index-toml-installed.xml"
+      - if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: installed-distributions-py${{ matrix.python }}
+          path: ${{ runner.temp }}/index-toml-installed.xml
+          if-no-files-found: error
 
   required:
     name: Required monorepo checks

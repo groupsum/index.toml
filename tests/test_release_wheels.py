@@ -3,6 +3,7 @@ import os
 import shutil
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 from importlib.metadata import version as distribution_version
 from pathlib import Path
 
@@ -148,7 +149,21 @@ def test_each_distribution_from_outside_checkout(
         name,
         version,
     )
-    run(executable, "-I", "-m", "pytest", "--import-mode=importlib", "-q", "tests")
+    report = tmp_path / "native-tests.xml"
+    run(
+        executable,
+        "-I",
+        "-m",
+        "pytest",
+        "--import-mode=importlib",
+        "--junitxml",
+        report,
+        "-q",
+        "tests",
+    )
+    assert any(
+        case.find("skipped") is None for case in ET.parse(report).iter("testcase")
+    ), f"No native tests passed for {name}"
     if artifact.suffix == ".whl" and sys.version_info[:2] in {(3, 12), (3, 14)}:
         run("readme-standards", "check", "--root", source, "--wheel", artifact)
         for example in sorted((source / "examples").glob("*.py")):
