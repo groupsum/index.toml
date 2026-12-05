@@ -19,34 +19,62 @@ jobs:
   ci:
     uses: ./.github/workflows/validate.yml
   qualify:
-    uses: cobycloud/actions/.github/workflows/reusable-uv-scoped-release.yml@fe2e5e5421fc4bc159ba84d03e94446ff673d73f
+    uses: cobycloud/actions/.github/workflows/reusable-uv-scoped-release.yml@2427e69ccc7b88d88704ec09e8d980897a02d8ee
     with:
-      actions-revision: fe2e5e5421fc4bc159ba84d03e94446ff673d73f
+      actions-revision: 2427e69ccc7b88d88704ec09e8d980897a02d8ee
       release-id: ${{ inputs.release-id }}
       rehearsal: ${{ inputs.mode == 'rehearse' }}
   rehearse:
     if: inputs.mode == 'rehearse'
     needs: [ci, qualify]
+    strategy:
+      max-parallel: 1
+      matrix:
+        project: ${{ fromJSON(needs.qualify.outputs.projects) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: cobycloud/actions/actions/uv-workspace-pypi-publish@fe2e5e5421fc4bc159ba84d03e94446ff673d73f
+      - uses: cobycloud/actions/actions/uv-workspace-pypi-publish@2427e69ccc7b88d88704ec09e8d980897a02d8ee
         with:
           source: ${{ github.sha }}
+          project: ${{ matrix.project }}
           bundle: scoped-release
           scoped-approval: ${{ needs.qualify.outputs.approval-sha }}
           registry: loopback
   publish:
     if: github.ref == 'refs/heads/master' && inputs.mode == 'publish' && inputs.release-id != ''
     needs: [ci, qualify]
+    strategy:
+      max-parallel: 1
+      matrix:
+        project: ${{ fromJSON(needs.qualify.outputs.projects) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment: pypi
+    environment: ${{ matrix.project == 'index-toml-contracts' && 'pypi' || format('pypi-{0}', matrix.project) }}
     permissions:
       id-token: write
     steps:
-      - uses: cobycloud/actions/actions/uv-workspace-pypi-publish@fe2e5e5421fc4bc159ba84d03e94446ff673d73f
+      - uses: cobycloud/actions/actions/uv-workspace-pypi-publish@2427e69ccc7b88d88704ec09e8d980897a02d8ee
         with:
           source: ${{ github.sha }}
+          project: ${{ matrix.project }}
           bundle: scoped-release
           scoped-approval: ${{ needs.qualify.outputs.approval-sha }}
+  facade-smoke:
+    needs: [qualify, publish]
+    if: contains(fromJSON(needs.qualify.outputs.projects), 'index-toml')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78
+        with:
+          version: "0.13.6"
+      - name: Exercise the published facade CLI
+        run: |
+          version=$(uv run --locked --python 3.14 python tools/pypi_release.py version --name index-toml)
+          uv venv --python 3.14 "$RUNNER_TEMP/pypi-smoke"
+          uv pip install --no-config --no-cache --only-binary :all: --default-index https://pypi.org/simple/ --python "$RUNNER_TEMP/pypi-smoke/bin/python" "index-toml==$version"
+          uv run --locked --python 3.14 python tools/pypi_release.py smoke "$RUNNER_TEMP/pypi-smoke/bin"
