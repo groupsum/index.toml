@@ -211,14 +211,14 @@ dev = [
     { name = "license-gate", marker = "python_full_version < '3.15'", specifier = "==0.1.0" },
     { name = "packaging", specifier = ">=24.2" },
     { name = "pytest", specifier = ">=8" },
-    { name = "readme-standards", marker = "python_full_version >= '3.11'", specifier = "==0.1.6" },
+    { name = "readme-standards", marker = "python_full_version >= '3.11'", specifier = "==0.1.8" },
     { name = "ruff", specifier = "==0.17.6" },
     { name = "ssot-registry", marker = "python_full_version >= '3.11'", specifier = "==0.3.0" },
     { name = "ty", specifier = "==1.1.0" },
 ]
 governance = [
     { name = "index-toml", editable = "pkgs/070-facade/index.toml" },
-    { name = "readme-standards", marker = "python_full_version >= '3.11'", specifier = "==0.1.6" },
+    { name = "readme-standards", marker = "python_full_version >= '3.11'", specifier = "==0.1.8" },
     { name = "ssot-registry", marker = "python_full_version >= '3.11'", specifier = "==0.3.0" },
 ]
 lint = [
@@ -489,7 +489,7 @@ wheels = [
 
 [[package]]
 name = "readme-standards"
-version = "0.1.6"
+version = "0.1.8"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "jsonschema" },
@@ -497,9 +497,9 @@ dependencies = [
     { name = "packaging" },
     { name = "pytest" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/8a/f0/e2a0f1222b02626ce60fcb6cb4eea2fcddc0469ec4479669c180331e9830/readme_standards-0.1.6.tar.gz", hash = "sha256:30c1162284d5370a4f25b337d5223d9b7d5b251c79b822abca59ab85b48cdd4d", size = 112613, upload-time = "2026-11-30T06:15:10.824Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/11/ae/86665830fd6e15fb3c2e6f72cbfcafe7bba480dbe1356a0737a12cdcfce1/readme_standards-0.1.8.tar.gz", hash = "sha256:caa1b89d9e53ac10ff5e76968aa4a99c1aabc21a21a28c25b492282b7b425be3", size = 733167, upload-time = "2026-12-05T03:09:51.258Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/dd/9a/e3d639f16f077d8a53d1ca29482b57cbb7d96fcc9482e2194d23141357b0/readme_standards-0.1.6-py3-none-any.whl", hash = "sha256:47debe968a0fb979ae8d30087e0beb2c332f7cb46f8df7d43a3f680adcf961f3", size = 33859, upload-time = "2026-11-30T06:15:10.035Z" },
+    { url = "https://files.pythonhosted.org/packages/67/07/fa6ebeabc9ca582bca21df6aad95a83d7f6ddd4cb7cd007700f72d8b6b95/readme_standards-0.1.8-py3-none-any.whl", hash = "sha256:a47bc0241bd19c97b2d9e0db2b060ae9dce4ab66e27b5d76225443b119f52d4b", size = 34152, upload-time = "2026-12-05T03:09:49.947Z" },
 ]
 
 [[package]]
