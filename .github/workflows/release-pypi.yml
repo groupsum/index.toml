@@ -1,178 +1,80 @@
-name: Release to PyPI
-
+name: Scoped PyPI release
 on:
   workflow_dispatch:
     inputs:
-      project:
-        description: Use build for a candidate or enter a normalized project name from the locked workspace
-        required: true
+      mode:
+        type: choice
+        options: [rehearse, verify, publish]
+        default: rehearse
+        description: Rehearse on loopback, verify a promoted release, or publish to PyPI
+      release-id:
+        description: Promoted SSOT release ID for verify or publish
         type: string
-      build-run:
-        description: Successful build run ID from this workflow (required to publish)
-        type: string
-      verify-only:
-        description: Verify the published facade without uploading files
-        type: boolean
-        default: false
-
 permissions:
   contents: read
-
 concurrency:
-  group: index-toml-pypi-release
+  group: scoped-pypi-${{ github.ref }}
   cancel-in-progress: false
-
 jobs:
-  build:
-    if: github.ref == 'refs/heads/master' && inputs.project == 'build'
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-      actions: read
+  ci:
+    uses: ./.github/workflows/validate.yml
+  qualify:
+    uses: cobycloud/actions/.github/workflows/reusable-uv-scoped-release.yml@2427e69ccc7b88d88704ec09e8d980897a02d8ee
+    with:
+      actions-revision: 2427e69ccc7b88d88704ec09e8d980897a02d8ee
+      release-id: ${{ inputs.release-id }}
+      rehearsal: ${{ inputs.mode == 'rehearse' }}
+  rehearse:
+    if: inputs.mode == 'rehearse'
+    needs: [ci, qualify]
+    strategy:
+      max-parallel: 1
+      matrix:
+        project: ${{ fromJSON(needs.qualify.outputs.projects) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+      - uses: cobycloud/actions/actions/uv-workspace-pypi-publish@2427e69ccc7b88d88704ec09e8d980897a02d8ee
         with:
-          version: "0.13.6"
-      - name: Require the validation matrix for the candidate commit
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          curl --fail --silent --show-error --header "Authorization: Bearer $GH_TOKEN" \
-            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/workflows/validate.yml/runs?head_sha=$GITHUB_SHA&branch=master&event=push" \
-            | jq -e --arg sha "$GITHUB_SHA" 'any(.workflow_runs[];
-                .head_sha == $sha and .head_branch == "master" and .event == "push" and
-                .status == "completed" and .conclusion == "success")'
-      - name: Check workspace and member README policies
-        uses: cobycloud/actions/actions/uv-workspace-readmes@88dc4df0ba32ef1b39932b590f45072d392af95f
-      - run: uv build --all-packages --no-sources --out-dir "$RUNNER_TEMP/pypi-candidate"
-      - run: uv run --locked --python 3.14 pytest -q tests/test_release_wheels.py --release-wheel-dir "$RUNNER_TEMP/pypi-candidate"
-      - run: uv run --locked --python 3.14 python tools/pypi_release.py inventory "$RUNNER_TEMP/pypi-candidate"
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        with:
-          name: pypi-candidate
-          path: ${{ runner.temp }}/pypi-candidate/
-          if-no-files-found: error
-
-  stage:
-    if: github.ref == 'refs/heads/master' && inputs.project != 'build' && !inputs.verify-only
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-      actions: read
-    outputs:
-      pending: ${{ steps.stage.outputs.pending }}
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          fetch-depth: 0
-      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
-        with:
-          version: "0.13.6"
-      - name: Verify candidate run
-        env:
-          GH_TOKEN: ${{ github.token }}
-          BUILD_RUN: ${{ inputs.build-run }}
-        shell: bash
-        run: |
-          [[ "$BUILD_RUN" =~ ^[0-9]+$ ]]
-          curl --fail --silent --show-error --header "Authorization: Bearer $GH_TOKEN" \
-            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN" > candidate-run.json
-          jq -e '.event == "workflow_dispatch" and .head_branch == "master" and .path == ".github/workflows/release-pypi.yml" and .conclusion == "success"' candidate-run.json
-          candidate_sha=$(jq -er '.head_sha' candidate-run.json)
-          if [[ "$candidate_sha" != "$GITHUB_SHA" ]]; then
-            git merge-base --is-ancestor "$candidate_sha" "$GITHUB_SHA"
-            git diff --exit-code "$candidate_sha" "$GITHUB_SHA" -- .github/workflows/release-pypi.yml index.toml pkgs pyproject.toml uv.lock tools/pypi_release.py
-          fi
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          name: pypi-candidate
-          run-id: ${{ inputs.build-run }}
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/pypi-candidate-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Check prerequisites and stage exact project files
-        id: stage
-        env:
-          PROJECT: ${{ inputs.project }}
-        run: |
-          output="$RUNNER_TEMP/pypi-stage-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          uv run --locked --python 3.14 python tools/pypi_release.py stage "$RUNNER_TEMP/pypi-candidate-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" "$PROJECT" "$output"
-          if [[ -d "$output" ]]; then
-            echo "pending=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "pending=false" >> "$GITHUB_OUTPUT"
-          fi
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        if: steps.stage.outputs.pending == 'true'
-        with:
-          name: pypi-upload
-          path: ${{ runner.temp }}/pypi-stage-${{ github.run_id }}-${{ github.run_attempt }}/
-          if-no-files-found: error
-
+          source: ${{ github.sha }}
+          project: ${{ matrix.project }}
+          bundle: scoped-release
+          scoped-approval: ${{ needs.qualify.outputs.approval-sha }}
+          registry: loopback
   publish:
-    needs: stage
-    if: needs.stage.outputs.pending == 'true'
-    runs-on: ubuntu-24.04
-    environment: ${{ inputs.project == 'index-toml-contracts' && 'pypi' || format('pypi-{0}', inputs.project) }}
+    if: github.ref == 'refs/heads/master' && inputs.mode == 'publish' && inputs.release-id != ''
+    needs: [ci, qualify]
+    strategy:
+      max-parallel: 1
+      matrix:
+        project: ${{ fromJSON(needs.qualify.outputs.projects) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: ${{ matrix.project == 'index-toml-contracts' && 'pypi' || format('pypi-{0}', matrix.project) }}
     permissions:
-      contents: read
       id-token: write
     steps:
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: cobycloud/actions/actions/uv-workspace-pypi-publish@2427e69ccc7b88d88704ec09e8d980897a02d8ee
         with:
-          python-version: '3.14'
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          name: pypi-upload
-          path: ${{ runner.temp }}/pypi-upload-${{ github.run_id }}-${{ github.run_attempt }}
-      - uses: cobycloud/actions/actions/pypi-publish@64fbe4c42d7e6f3e51f4843b4603fde776b89b7e
-        with:
-          publish-mode: trusted
-          packages-dir: ${{ runner.temp }}/pypi-upload-${{ github.run_id }}-${{ github.run_attempt }}
-
-  verify:
-    needs: [stage, publish]
-    if: >-
-      always() && !cancelled() && github.ref == 'refs/heads/master' &&
-      (needs.publish.result == 'success' ||
-      (needs.stage.result == 'success' && needs.stage.outputs.pending == 'false') ||
-      (inputs.verify-only && inputs.project == 'index-toml'))
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-      actions: read
+          source: ${{ github.sha }}
+          project: ${{ matrix.project }}
+          bundle: scoped-release
+          scoped-approval: ${{ needs.qualify.outputs.approval-sha }}
+  facade-smoke:
+    needs: [qualify, publish]
+    if: contains(fromJSON(needs.qualify.outputs.projects), 'index-toml')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78
         with:
           version: "0.13.6"
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          name: pypi-candidate
-          run-id: ${{ inputs.build-run }}
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/pypi-verify-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Verify PyPI files and hashes
-        env:
-          PROJECT: ${{ inputs.project }}
-        run: uv run --locked --python 3.14 python tools/pypi_release.py verify "$RUNNER_TEMP/pypi-verify-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" "$PROJECT"
-      - name: Verify a clean registry-only install
-        env:
-          PROJECT: ${{ inputs.project }}
+      - name: Exercise the published facade CLI
         run: |
-          version=$(uv run --locked --python 3.14 python tools/pypi_release.py version --name "$PROJECT")
+          version=$(uv run --locked --python 3.14 python tools/pypi_release.py version --name index-toml)
           uv venv --python 3.14 "$RUNNER_TEMP/pypi-smoke"
-          for attempt in {1..12}; do
-            if uv pip install --no-config --no-cache --only-binary :all: --default-index https://pypi.org/simple/ --python "$RUNNER_TEMP/pypi-smoke/bin/python" "$PROJECT==$version"; then
-              break
-            fi
-            if [[ "$attempt" == 12 ]]; then
-              exit 1
-            fi
-            sleep 10
-          done
-          uv pip check --python "$RUNNER_TEMP/pypi-smoke/bin/python"
-          if [[ "$PROJECT" == index-toml ]]; then
-            uv run --locked --python 3.14 python tools/pypi_release.py smoke "$RUNNER_TEMP/pypi-smoke/bin"
-          fi
+          uv pip install --no-config --no-cache --only-binary :all: --default-index https://pypi.org/simple/ --python "$RUNNER_TEMP/pypi-smoke/bin/python" "index-toml==$version"
+          uv run --locked --python 3.14 python tools/pypi_release.py smoke "$RUNNER_TEMP/pypi-smoke/bin"
