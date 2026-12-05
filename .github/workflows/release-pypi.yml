@@ -44,6 +44,8 @@ jobs:
             | jq -e --arg sha "$GITHUB_SHA" 'any(.workflow_runs[];
                 .head_sha == $sha and .head_branch == "master" and .event == "push" and
                 .status == "completed" and .conclusion == "success")'
+      - name: Check workspace and member README policies
+        uses: cobycloud/actions/actions/uv-workspace-readmes@88dc4df0ba32ef1b39932b590f45072d392af95f
       - run: uv build --all-packages --no-sources --out-dir "$RUNNER_TEMP/pypi-candidate"
       - run: uv run --locked --python 3.14 pytest -q tests/test_release_wheels.py --release-wheel-dir "$RUNNER_TEMP/pypi-candidate"
       - run: uv run --locked --python 3.14 python tools/pypi_release.py inventory "$RUNNER_TEMP/pypi-candidate"
@@ -81,7 +83,7 @@ jobs:
           candidate_sha=$(jq -er '.head_sha' candidate-run.json)
           if [[ "$candidate_sha" != "$GITHUB_SHA" ]]; then
             git merge-base --is-ancestor "$candidate_sha" "$GITHUB_SHA"
-            git diff --exit-code "$candidate_sha" "$GITHUB_SHA" -- index.toml pkgs pyproject.toml uv.lock tools/pypi_release.py
+            git diff --exit-code "$candidate_sha" "$GITHUB_SHA" -- .github/workflows/release-pypi.yml index.toml pkgs pyproject.toml uv.lock tools/pypi_release.py
           fi
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
