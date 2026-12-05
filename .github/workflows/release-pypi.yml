@@ -1,5 +1,4 @@
-name: Release to PyPI
-
+name: Scoped PyPI release
 on:
   pull_request:
     branches: [master]
@@ -8,146 +7,98 @@ on:
       - tools/rehearse_ssot_publication.py
   workflow_dispatch:
     inputs:
+      mode:
+        type: choice
+        options: [rehearse, verify, publish]
+        default: rehearse
+        description: Rehearse all workspace members on loopback, verify a promoted release, or publish to PyPI
       release-id:
-        description: Promoted SSOT release ID, required for publication
+        description: Promoted SSOT release ID for verify or publish
         type: string
-      project:
-        description: Approved normalized project name for its Trusted Publishing route
-        type: string
-      verify-only:
-        description: Qualify the candidate without uploading to PyPI
-        type: boolean
-        default: false
-      rehearse:
-        description: Qualify and publish all workspace members to an isolated registry
-        type: boolean
-        default: false
-
 permissions:
   contents: read
-
 concurrency:
-  group: ${{ (github.event_name == 'pull_request' || inputs.rehearse) && format('index-toml-rehearsal-{0}', github.ref) || 'index-toml-pypi-release' }}
+  group: scoped-pypi-${{ github.ref }}
   cancel-in-progress: false
-
 env:
-  ACTIONS_REVISION: 42de69a4a51e76a35b9daff7428e5aeb93e95849
   SOURCE_DATE_EPOCH: "1580601600"
-  UV_PYTHON: "3.14"
-
 jobs:
-  build:
-    name: Qualify Index distributions
-    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/master'
-    runs-on: ubuntu-24.04
+  ci:
+    uses: ./.github/workflows/validate.yml
+  qualify:
+    if: github.event_name == 'workflow_dispatch' && inputs.mode != 'rehearse'
+    uses: cobycloud/actions/.github/workflows/reusable-uv-scoped-release.yml@42de69a4a51e76a35b9daff7428e5aeb93e95849
+    with:
+      actions-revision: 42de69a4a51e76a35b9daff7428e5aeb93e95849
+      release-id: ${{ inputs.release-id }}
+      rehearsal: false
+  rehearse:
+    name: Rehearse all seven approved distributions on loopback
+    if: github.event_name == 'pull_request' || inputs.mode == 'rehearse'
+    needs: ci
+    runs-on: ubuntu-latest
     timeout-minutes: 20
-    permissions:
-      contents: read
-      actions: read
-    outputs:
-      approval: ${{ steps.scope.outputs.approval }}
+    env:
+      UV_PYTHON: "3.14"
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           repository: cobycloud/actions
-          ref: ${{ env.ACTIONS_REVISION }}
+          ref: 42de69a4a51e76a35b9daff7428e5aeb93e95849
           path: .cobycloud-actions
           persist-credentials: false
-      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78
         with:
           version: "0.13.6"
           enable-cache: false
-      - name: Require the validation matrix for the candidate commit
-        if: github.event_name == 'workflow_dispatch' && !inputs.rehearse
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_ID: ${{ inputs.release-id }}
-          PROJECT: ${{ inputs.project }}
-          VERIFY_ONLY: ${{ inputs.verify-only }}
+      - name: Qualify and rehearse exact candidate artifacts
         run: |
-          if [[ -n "$PROJECT" && "$VERIFY_ONLY" != true && -z "$RELEASE_ID" ]]; then
-            echo "::error::Publishing a project requires its promoted SSOT release ID."
-            exit 1
-          fi
-          curl --fail --silent --show-error --header "Authorization: Bearer $GH_TOKEN" \
-            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/workflows/validate.yml/runs?head_sha=$GITHUB_SHA&branch=master&event=push" \
-            | jq -e --arg sha "$GITHUB_SHA" 'any(.workflow_runs[];
-                .head_sha == $sha and .head_branch == "master" and .event == "push" and
-                .status == "completed" and .conclusion == "success")'
-      - name: Check workspace and member README policies
-        uses: ./.cobycloud-actions/actions/uv-workspace-readmes
-      - name: Build and test the exact wheel and sdist candidates
-        run: |
+          helper="$PWD/.cobycloud-actions/actions/_lib/uv_distributions.py"
           bundle="$RUNNER_TEMP/uv-distributions"
           wheel_dir="$RUNNER_TEMP/pypi-candidate"
-          uv run --locked python .cobycloud-actions/actions/_lib/uv_distributions.py build "$bundle"
+          uv run --locked python "$helper" readmes
+          uv run --locked python "$helper" build "$bundle"
           mkdir "$wheel_dir"
           find "$bundle" -type f \( -name '*.whl' -o -name '*.tar.gz' \) -exec ln -t "$wheel_dir" -- {} +
           uv run --locked pytest -q tests/test_release_wheels.py --release-wheel-dir "$wheel_dir"
-      - name: Authorize the exact candidate and PyPI project
-        id: scope
-        if: github.event_name == 'workflow_dispatch' && !inputs.rehearse && inputs.release-id != ''
-        env:
-          RELEASE_ID: ${{ inputs.release-id }}
-          PROJECT: ${{ inputs.project }}
-        run: |
-          approval="$RUNNER_TEMP/uv-distributions/publication.json"
-          uv run --locked python .cobycloud-actions/actions/_lib/uv_distributions.py \
-            release-check "$RUNNER_TEMP/uv-distributions" "$RELEASE_ID"
-          jq -e --arg project "$PROJECT" \
-            '.registry == "pypi.org" and ($project == "" or any(.distributions[]; .name == $project))' "$approval"
-          echo "approval=$(sha256sum "$approval" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-      - name: Rehearse all approved deliveries on loopback
-        if: github.event_name == 'pull_request' || inputs.rehearse
-        run: |
-          uv run --locked python tools/rehearse_ssot_publication.py \
-            .cobycloud-actions/actions/_lib/uv_distributions.py "$RUNNER_TEMP/uv-distributions"
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        if: github.event_name == 'workflow_dispatch' && !inputs.rehearse
-        with:
-          name: scoped-release
-          path: ${{ runner.temp }}/uv-distributions/
-          if-no-files-found: error
-
+          uv run --locked python tools/rehearse_ssot_publication.py "$helper" "$bundle"
   publish:
-    needs: build
-    if: >-
-      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' &&
-      !inputs.rehearse && !inputs.verify-only && inputs.project != '' && inputs.release-id != ''
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    environment: ${{ inputs.project == 'index-toml-contracts' && 'pypi' || format('pypi-{0}', inputs.project) }}
+    if: github.ref == 'refs/heads/master' && inputs.mode == 'publish' && inputs.release-id != ''
+    needs: [ci, qualify]
+    strategy:
+      max-parallel: 1
+      matrix:
+        project: ${{ fromJSON(needs.qualify.outputs.projects) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: ${{ matrix.project == 'index-toml-contracts' && 'pypi' || format('pypi-{0}', matrix.project) }}
     permissions:
-      contents: read
       id-token: write
     steps:
       - uses: cobycloud/actions/actions/uv-workspace-pypi-publish@42de69a4a51e76a35b9daff7428e5aeb93e95849
         with:
           source: ${{ github.sha }}
-          project: ${{ inputs.project }}
+          project: ${{ matrix.project }}
           bundle: scoped-release
-          scoped-approval: ${{ needs.build.outputs.approval }}
-          python: "3.14"
-
-  verify-facade:
-    needs: publish
-    if: inputs.project == 'index-toml'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
+          scoped-approval: ${{ needs.qualify.outputs.approval-sha }}
+  facade-smoke:
+    needs: [qualify, publish]
+    if: contains(fromJSON(needs.qualify.outputs.projects), 'index-toml')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78
         with:
           version: "0.13.6"
-      - name: Exercise the published CLI and all seven pinned distributions
+      - name: Exercise the published facade CLI
         run: |
-          version=$(uv run --locked python tools/pypi_release.py version)
-          uv venv "$RUNNER_TEMP/pypi-smoke"
-          uv pip install --no-config --no-cache --only-binary :all: --default-index https://pypi.org/simple/ \
-            --python "$RUNNER_TEMP/pypi-smoke/bin/python" "index.toml==$version"
-          uv run --locked python tools/pypi_release.py smoke "$RUNNER_TEMP/pypi-smoke/bin"
+          version=$(uv run --locked --python 3.14 python tools/pypi_release.py version --name index-toml)
+          uv venv --python 3.14 "$RUNNER_TEMP/pypi-smoke"
+          uv pip install --no-config --no-cache --only-binary :all: --default-index https://pypi.org/simple/ --python "$RUNNER_TEMP/pypi-smoke/bin/python" "index-toml==$version"
+          uv run --locked --python 3.14 python tools/pypi_release.py smoke "$RUNNER_TEMP/pypi-smoke/bin"
