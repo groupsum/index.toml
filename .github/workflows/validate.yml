@@ -56,7 +56,7 @@ jobs:
           uv run --locked index-toml-cli validate
           uv run --locked index-toml check --workspace-root . --adapter python
       - if: matrix.gate == 'README standards'
-        run: uv run --locked readme-standards check --root . --all
+        uses: cobycloud/actions/actions/uv-workspace-readmes@88dc4df0ba32ef1b39932b590f45072d392af95f
       - if: matrix.gate == 'Ruff'
         run: uv run --locked python tools/check_quality.py ruff
       - if: matrix.gate == 'ty'
