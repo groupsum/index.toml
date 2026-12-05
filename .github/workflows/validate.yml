@@ -6,6 +6,7 @@ on:
   pull_request:
     branches: [master]
   merge_group:
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -56,7 +57,7 @@ jobs:
           uv run --locked index-toml-cli validate
           uv run --locked index-toml check --workspace-root . --adapter python
       - if: matrix.gate == 'README standards'
-        uses: cobycloud/actions/actions/uv-workspace-readmes@88dc4df0ba32ef1b39932b590f45072d392af95f
+        uses: cobycloud/actions/actions/uv-workspace-readmes@fe2e5e5421fc4bc159ba84d03e94446ff673d73f
       - if: matrix.gate == 'Ruff'
         run: uv run --locked python tools/check_quality.py ruff
       - if: matrix.gate == 'ty'
