@@ -6,7 +6,7 @@
 <p align="center">Workspace discovery adapter for Cargo</p>
 <p align="center">
 <a href="https://pypi.org/project/index.toml-adapter-cargo/"><img alt="pypi: index.toml-adapter-cargo" src="https://img.shields.io/pypi/v/index.toml-adapter-cargo?labelColor=292421&amp;color=994525"></a>
-<a href="https://github.com/groupsum/index.toml/blob/master/pkgs/020-adapters/index.toml-adapter-cargo/pyproject.toml"><img alt="Source version: 0.3.4" src="https://img.shields.io/static/v1?label=Source%20version&amp;message=0.3.4&amp;labelColor=292421&amp;color=994525"></a>
+<a href="https://github.com/groupsum/index.toml/blob/master/pkgs/020-adapters/index.toml-adapter-cargo/pyproject.toml"><img alt="Source version: 0.3.5" src="https://img.shields.io/static/v1?label=Source%20version&amp;message=0.3.5&amp;labelColor=292421&amp;color=994525"></a>
 <a href="https://github.com/groupsum/index.toml/blob/master/pkgs/020-adapters/index.toml-adapter-cargo/pyproject.toml"><img alt="Python: &gt;=3.10,&lt;3.16" src="https://img.shields.io/static/v1?label=Python&amp;message=%3E%3D3.10%2C%3C3.16&amp;labelColor=292421&amp;color=994525"></a>
 <a href="https://github.com/groupsum/index.toml/blob/master/pkgs/020-adapters/index.toml-adapter-cargo/pyproject.toml"><img alt="Layer: adapters" src="https://img.shields.io/static/v1?label=Layer&amp;message=adapters&amp;labelColor=292421&amp;color=994525"></a>
 <a href="https://github.com/groupsum/index.toml/blob/master/pkgs/020-adapters/index.toml-adapter-cargo/README.md#lifecycle-and-migration"><img alt="Lifecycle: experimental" src="https://img.shields.io/static/v1?label=Lifecycle&amp;message=experimental&amp;labelColor=292421&amp;color=67437E"></a>
