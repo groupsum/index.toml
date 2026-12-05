@@ -44,7 +44,7 @@ members = ["pkgs/*/*"]
 governance = [
     "index.toml",
     "ssot-registry==0.3.0; python_version >= '3.11'",
-    "readme-standards==0.1.6; python_version >= '3.11'",
+    "readme-standards==0.1.8; python_version >= '3.11'",
 ]
 test = [
     "pytest>=8",
@@ -87,10 +87,6 @@ lifecycle = "experimental"
 license_file = "LICENSE"
 notice_file = "NOTICE"
 exclude = ["tests/fixtures"]
-
-[tool.readme_standards.distributions.pypi]
-name = "index.toml-workspace"
-published = false
 
 [tool.readme_standards.examples.quick_start]
 source = "examples/quick_start.py"

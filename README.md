@@ -5,7 +5,6 @@
 <p align="center"><strong>index.toml-workspace</strong></p>
 <p align="center">Development workspace for ecosystem-neutral package indexes</p>
 <p align="center">
-<a href="https://pypi.org/project/index.toml-workspace/"><img alt="pypi: index.toml-workspace unpublished" src="https://img.shields.io/static/v1?label=pypi&amp;message=index.toml-workspace%20unpublished&amp;labelColor=292421&amp;color=805500"></a>
 <a href="https://github.com/groupsum/index.toml/blob/master/pyproject.toml"><img alt="Source version: 0.3.4" src="https://img.shields.io/static/v1?label=Source%20version&amp;message=0.3.4&amp;labelColor=292421&amp;color=994525"></a>
 <a href="https://github.com/groupsum/index.toml/blob/master/pyproject.toml"><img alt="Python: &gt;=3.10,&lt;3.16" src="https://img.shields.io/static/v1?label=Python&amp;message=%3E%3D3.10%2C%3C3.16&amp;labelColor=292421&amp;color=994525"></a>
 <a href="https://github.com/groupsum/index.toml/blob/master/pyproject.toml"><img alt="Layer: workspace" src="https://img.shields.io/static/v1?label=Layer&amp;message=workspace&amp;labelColor=292421&amp;color=994525"></a>
@@ -14,7 +13,6 @@
 <a href="https://github.com/groupsum/index.toml/blob/master/NOTICE"><img alt="Notice: attribution" src="https://img.shields.io/static/v1?label=Notice&amp;message=attribution&amp;labelColor=292421&amp;color=994525"></a>
 </p>
 <p align="center">
-<a href="https://pypi.org/project/index.toml-workspace/"><img alt="pypi downloads: index.toml-workspace: unpublished" src="https://img.shields.io/static/v1?label=pypi%20downloads&amp;message=index.toml-workspace%3A%20unpublished&amp;labelColor=292421&amp;color=805500"></a>
 <a href="https://github.com/groupsum/index.toml/blob/master/README.md"><img alt="README hits: index.toml-workspace" src="https://hits.sh/github.com/groupsum/index.toml/README.md.svg?label=README%20hits&amp;labelColor=292421&amp;color=08704E"></a>
 </p>
 <p align="center">
@@ -234,7 +232,6 @@ The facade installs the CLI and core. The CLI installs the built-in adapters. Th
 - [Documentation](https://github.com/groupsum/index.toml/blob/master/docs/usage.md)
 - [Issues](https://github.com/groupsum/index.toml/issues)
 - [Repository](https://github.com/groupsum/index.toml)
-- [pypi: index.toml-workspace](https://pypi.org/project/index.toml-workspace/)
 <!-- readme-standards:end project-links -->
 
 ---
