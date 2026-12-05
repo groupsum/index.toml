@@ -19,7 +19,6 @@ jobs:
   ci:
     uses: ./.github/workflows/validate.yml
   qualify:
-    needs: ci
     uses: cobycloud/actions/.github/workflows/reusable-uv-scoped-release.yml@fe2e5e5421fc4bc159ba84d03e94446ff673d73f
     with:
       actions-revision: fe2e5e5421fc4bc159ba84d03e94446ff673d73f
@@ -27,7 +26,7 @@ jobs:
       rehearsal: ${{ inputs.mode == 'rehearse' }}
   rehearse:
     if: inputs.mode == 'rehearse'
-    needs: qualify
+    needs: [ci, qualify]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -39,7 +38,7 @@ jobs:
           registry: loopback
   publish:
     if: github.ref == 'refs/heads/master' && inputs.mode == 'publish' && inputs.release-id != ''
-    needs: qualify
+    needs: [ci, qualify]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: pypi
