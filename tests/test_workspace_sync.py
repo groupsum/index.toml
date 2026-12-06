@@ -92,7 +92,7 @@ def test_sync_refuses_unresolved_changes(mixed_workspace, drift):
     else:
         extra = root / "python/extra"
         extra.mkdir()
-        name = "shared" if drift == "ambiguous-match" else "extra"
+        name = "index-toml-fixture-shared" if drift == "ambiguous-match" else "extra"
         (extra / "pyproject.toml").write_text(f'[project]\nname = "{name}"\n', encoding="utf-8")
         if drift == "ambiguous-match":
             index.update_package("python-shared", path="python/old")

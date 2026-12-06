@@ -1,7 +1,7 @@
 [project]
-name = "py-app"
+name = "index-toml-fixture-app"
 version = "0.1.0"
-dependencies = ["Shared"]
+dependencies = ["Index_Toml_Fixture_Shared"]
 
 [tool.uv.sources]
-shared = { workspace = true }
+index-toml-fixture-shared = { workspace = true }
