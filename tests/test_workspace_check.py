@@ -35,12 +35,12 @@ def test_check_reports_ambiguous_identity(mixed_workspace):
     root, index, cli = mixed_workspace
     duplicate = root / "python/duplicate"
     duplicate.mkdir()
-    (duplicate / "pyproject.toml").write_text('[project]\nname = "shared"\n', encoding="utf-8")
+    (duplicate / "pyproject.toml").write_text('[project]\nname = "index-toml-fixture-shared"\n', encoding="utf-8")
     index.update_package("python-shared", path="python/old")
     result = cli("check", "--workspace-root", str(root), "--adapter", "python", "--format", "json")
     assert result.returncode == 1
     assert "ambiguous" in result.stdout.lower()
-    assert "shared" in result.stdout
+    assert "index-toml-fixture-shared" in result.stdout
 
 
 def test_check_rejects_invalid_usage(mixed_workspace):

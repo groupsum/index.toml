@@ -50,7 +50,7 @@ def mixed_workspace(tmp_path, run_index_cli):
     index.add_layer("base", order=0)
     index.add_package("pnpm-root", layer="base", order=0, path=".", ecosystem="npm", name="fixture-workspace")
     for adapter, ecosystem, directory, app, shared in (
-        ("python", "pypi", "python", "py-app", "shared"),
+        ("python", "pypi", "python", "index-toml-fixture-app", "index-toml-fixture-shared"),
         ("cargo", "cargo", "rust", "rust-app", "shared"),
         ("pnpm", "npm", "web", "@example/app", "@example/shared"),
     ):
