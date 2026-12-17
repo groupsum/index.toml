@@ -83,7 +83,9 @@
       "required": [
         "id",
         "layer",
-        "path"
+        "order",
+        "path",
+        "ecosystem"
       ],
       "properties": {
         "id": {
@@ -94,7 +96,6 @@
         },
         "order": {
           "$ref": "#/$defs/order",
-          "default": 0,
           "description": "Precedence within this layer only. Dependencies in this layer require a strictly smaller order."
         },
         "path": {
@@ -110,6 +111,10 @@
         "order_reason": {
           "type": "string",
           "minLength": 1
+        },
+        "ecosystem": {
+          "type": "string",
+          "const": "pypi"
         }
       }
     },

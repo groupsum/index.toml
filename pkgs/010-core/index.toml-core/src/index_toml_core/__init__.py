@@ -96,7 +96,7 @@ class IndexFile:
         orders = {row["id"]: row["order"] if "order" in row else level(row["id"]) for row in index["layers"]}
         return sorted(
             (record for record in index["packages"] if layer is None or record["layer"] == layer),
-            key=lambda record: (orders[record["layer"]], record.get("order", 0), record["id"]),
+            key=lambda record: (orders[record["layer"]], record["order"], record["id"]),
         )
 
     def get_layer(self, identifier: str) -> dict:
