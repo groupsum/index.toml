@@ -148,10 +148,8 @@ def resolve_manifests(document: dict, manifests: dict[str, dict]) -> dict:
                 f"{path}/pyproject.toml: expected {record['id']}, found {name!r}"
             )
         packages[canonicalize_name(name)] = {
-            "order": 0,
             **record,
             "name": name,
-            "ecosystem": "pypi",
         }
     errors = []
     for package in packages.values():

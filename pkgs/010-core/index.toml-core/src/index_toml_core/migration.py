@@ -63,15 +63,14 @@ def upgrade_layout(source: str, root: Path) -> str:
             )
         for key in (
             "name",
-            "ecosystem",
             "dependencies",
             "dependency_exceptions",
             "order_source",
         ):
             if key in package:
                 del package[key]
-        if package["order"] == 0:
-            del package["order"]
+        if "ecosystem" not in package:
+            package["ecosystem"] = "pypi"
     if errors:
         raise IndexValidationError("\n".join(errors))
     candidate = document.as_string()

@@ -29,33 +29,47 @@ path = "pkgs/070-facade"
 id = "index.toml-contracts"
 layer = "000-contracts"
 path = "pkgs/000-contracts/index.toml-contracts"
+order = 0
+ecosystem = "pypi"
 
 [[packages]]
 id = "index.toml-core"
 layer = "010-core"
 path = "pkgs/010-core/index.toml-core"
+order = 0
+ecosystem = "pypi"
 
 [[packages]]
 id = "index.toml-adapter-cargo"
 layer = "020-adapters"
 path = "pkgs/020-adapters/index.toml-adapter-cargo"
+order = 0
+ecosystem = "pypi"
 
 [[packages]]
 id = "index.toml-adapter-pnpm"
 layer = "020-adapters"
 path = "pkgs/020-adapters/index.toml-adapter-pnpm"
+order = 0
+ecosystem = "pypi"
 
 [[packages]]
 id = "index.toml-adapter-python"
 layer = "020-adapters"
 path = "pkgs/020-adapters/index.toml-adapter-python"
+order = 0
+ecosystem = "pypi"
 
 [[packages]]
 id = "index.toml-cli"
 layer = "060-cli"
 path = "pkgs/060-cli/index.toml-cli"
+order = 0
+ecosystem = "pypi"
 
 [[packages]]
 id = "index.toml"
 layer = "070-facade"
 path = "pkgs/070-facade/index.toml"
+order = 0
+ecosystem = "pypi"

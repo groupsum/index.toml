@@ -15,8 +15,10 @@ All seven distributions support CPython 3.10 through 3.15.
 Place `index.toml` in the repository root. Declare each numbered layer directory and
 the exact expected directory for each distribution. A package can be nested under
 its layer. All layer paths share a parent. The numeric prefix on the layer ID
-determines precedence and must match the directory. Package `order` defaults
-to zero and applies only within a layer. Gaps are valid.
+determines precedence and must match the directory. Each package requires `id`, `layer`, `order`, `path` and `ecosystem`.
+Write zero explicitly for the first order within a layer. Gaps are valid.
+The Python layout requires `ecosystem = "pypi"` and a matching `pyproject.toml`.
+Read the distribution name and dependencies from that manifest.
 
 ```toml
 schema_version = "2.0.0"
@@ -28,13 +30,16 @@ path = "pkgs/40-standards"
 [[packages]]
 id = "example-base"
 layer = "40-standards"
+order = 0
 path = "pkgs/40-standards/example_base"
+ecosystem = "pypi"
 
 [[packages]]
 id = "example-client"
 layer = "40-standards"
-path = "pkgs/40-standards/example_client"
 order = 1
+path = "pkgs/40-standards/example_client"
+ecosystem = "pypi"
 ```
 
 If `example-client` requires `example-base` in `project.dependencies`, this
@@ -52,7 +57,7 @@ itself and skips caches, build output and symlinks. A moved package produces bot
 a missing and an unregistered path. Review these differences before editing.
 `index-toml validate` checks the layout, identities and runtime edges.
 `index-toml show` returns the authored document. `index-toml resolve` adds
-derived layer numbers, package orders, distribution names and internal dependencies
+derived layer numbers, distribution names and internal dependencies
 for consumers. Never save that projection as the index. `check --workspace-root .
 --adapter python` additionally checks uv workspace membership. The legacy `sync`
 writer is disabled for v2 so a misplaced directory cannot rewrite the policy.
@@ -61,7 +66,8 @@ writer is disabled for v2 so a misplaced directory cannot rewrite the policy.
 
 1. Keep a version-controlled copy of the v1 index. With the new CLI installed, run
    `index-toml upgrade --to 2.0.0` at the repository root. This validates the
-   candidate in memory. Existing declared dependencies must agree with manifests.
+   candidate in memory. Migration preserves all package orders, including zero,
+   and adds `ecosystem = "pypi"` to unlabeled Python packages. Existing declared dependencies must agree with manifests.
 2. Review any conflict. Numbered layers need unique prefixes and matching paths.
    A missing layer path can only be inferred unambiguously from the old package
    declarations. Reconcile custom allowlists, dependency exceptions, aliases and

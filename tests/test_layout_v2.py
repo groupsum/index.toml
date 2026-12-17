@@ -41,6 +41,8 @@ id = "a-base"
 path = "pkgs/20-base/a"
 layer = "20-base"
 order = 99
+ecosystem = "pypi"
+name = "a_base"
 
 [[packages]]
 id = "b"
@@ -76,8 +78,10 @@ def test_upgrade_and_resolve(layout: IndexFile, run_index_cli: Callable) -> None
     assert result.returncode == 0, result.stderr
     new = layout.path.read_bytes()
     assert b"# keep this" in new and b"dependencies" not in new
+    assert "name" not in layout.get_package("a-base")
     assert all("order" not in row for row in layout.list_layers())
-    assert "order" not in layout.get_package("b")
+    assert layout.get_package("b")["order"] == 0
+    assert all(row["ecosystem"] == "pypi" for row in layout.list_packages())
     assert layout.list_packages()[-1]["metadata"]["example"]["role"] == "consumer"
     result = run_index_cli(layout.path, "resolve")
     assert result.returncode == 0, result.stderr
@@ -220,3 +224,25 @@ def test_snapshot_resolver_has_no_checkout_dependency(layout: IndexFile) -> None
     manifests["pkgs/20-base/a"]["project"]["dependencies"] = ["c"]
     with pytest.raises(IndexValidationError, match="lower layer"):
         resolve_manifests(document, manifests)
+
+
+@pytest.mark.parametrize("field", ["id", "layer", "order", "path", "ecosystem"])
+def test_required_package_fields(layout: IndexFile, field: str) -> None:
+    from index_toml_contracts import validate
+
+    layout.upgrade("2.0.0", write=True)
+    document = layout.read()
+    package = document["packages"][1]
+    assert set(package) == {"id", "layer", "order", "path", "ecosystem"}
+    del package[field]
+    with pytest.raises(IndexValidationError):
+        validate(document)
+
+
+@pytest.mark.parametrize("change", [{"ecosystem": "npm"}, {"name": "b"}, {"dependencies": []}])
+def test_reject_wrong_ecosystem_and_manifest_fields(layout: IndexFile, change: dict) -> None:
+    layout.upgrade("2.0.0", write=True)
+    before = layout.path.read_bytes()
+    with pytest.raises(IndexValidationError):
+        layout.update_package("b", **change)
+    assert layout.path.read_bytes() == before
