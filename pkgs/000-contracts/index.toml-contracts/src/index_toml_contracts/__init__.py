@@ -32,7 +32,9 @@ def read_workspace_toml(path: Path) -> dict:
 
 
 SCHEMA_VERSION = "1.0.0"
+LAYOUT_VERSION = "2.0.0"
 _SCHEMA_FILES = {
+    LAYOUT_VERSION: "index-v2.schema.json",
     SCHEMA_VERSION: "index-v1.schema.json",
     "1.1.0": "index-v1.1.schema.json",
 }
@@ -137,15 +139,19 @@ def validate(index: dict) -> None:
 
     layers = _by_id(index["layers"], "layer")
     packages = _by_id(index["packages"], "package")
-    if len({layer["order"] for layer in layers.values()}) != len(layers):
-        raise IndexValidationError("Layer orders must be unique")
-    for identifier, layer in layers.items():
-        if "path" in layer:
-            _validate_path(layer["path"])
-        for target in layer.get("allowed_dependency_layers", []):
-            if target == identifier or target not in layers:
-                raise IndexValidationError(f"Invalid allowed layer {identifier!r} -> {target!r}")
-    _validate_packages(layers, packages)
+    if version == LAYOUT_VERSION:
+        from .layout import validate_layout
+        validate_layout(layers, packages)
+    else:
+        if len({layer["order"] for layer in layers.values()}) != len(layers):
+            raise IndexValidationError("Layer orders must be unique")
+        for identifier, layer in layers.items():
+            if "path" in layer:
+                _validate_path(layer["path"])
+            for target in layer.get("allowed_dependency_layers", []):
+                if target == identifier or target not in layers:
+                    raise IndexValidationError(f"Invalid allowed layer {identifier!r} -> {target!r}")
+        _validate_packages(layers, packages)
     for identifier, group in _by_id(index.get("groups", []), "group").items():
         unknown = set(group["packages"]) - packages.keys()
         if unknown:
@@ -165,6 +171,10 @@ def loads(source: str) -> dict:
 def load(path: str | Path) -> dict:
     """Read, parse and validate an index from disk."""
     try:
-        return loads(Path(path).read_text(encoding="utf-8"))
+        document = loads(Path(path).read_text(encoding="utf-8"))
+        if document["schema_version"] == LAYOUT_VERSION:
+            from .layout import resolve
+            resolve(document, Path(path).resolve().parent)
+        return document
     except UnicodeDecodeError as error:
         raise IndexValidationError("Index must be UTF-8") from error

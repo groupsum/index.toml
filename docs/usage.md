@@ -10,9 +10,77 @@ Use one lowercase `index.toml` to describe a repository's package layers, their 
 
 All seven distributions support CPython 3.10 through 3.15.
 
-## Schema versions
+## Python layout contract 2.0.0
 
-An index is UTF-8 TOML with a SemVer `schema_version`, a `layers` array, and a `packages` array. The validator accepts `1.0.0` and `1.1.0`. The initializer writes `1.0.0`.
+Place `index.toml` in the repository root. Declare each numbered layer directory and
+the exact expected directory for each distribution. A package can be nested under
+its layer. All layer paths share a parent. The numeric prefix on the layer ID
+determines precedence and must match the directory. Package `order` defaults
+to zero and applies only within a layer. Gaps are valid.
+
+```toml
+schema_version = "2.0.0"
+
+[[layers]]
+id = "40-standards"
+path = "pkgs/40-standards"
+
+[[packages]]
+id = "example-base"
+layer = "40-standards"
+path = "pkgs/40-standards/example_base"
+
+[[packages]]
+id = "example-client"
+layer = "40-standards"
+path = "pkgs/40-standards/example_client"
+order = 1
+```
+
+If `example-client` requires `example-base` in `project.dependencies`, this
+passes. Changing the client order to zero fails. Any order in a lower-numbered
+layer is allowed. Every edge strictly decreases the pair (layer number, order),
+which also rules out cycles. The validator checks every static runtime requirement,
+including requirements with markers and extras, without evaluating environment
+markers. Optional dependency groups and development tools are outside this graph.
+Dynamic runtime dependencies are rejected. Python distribution names are normalized
+before matching. External requirements do not add internal edges.
+
+`index-toml discover` lists discovered, missing and unregistered package paths.
+Discovery looks beneath the common layer parent, ignores the workspace manifest
+itself and skips caches, build output and symlinks. A moved package produces both
+a missing and an unregistered path. Review these differences before editing.
+`index-toml validate` checks the layout, identities and runtime edges.
+`index-toml show` returns the authored document. `index-toml resolve` adds
+derived layer numbers, package orders, distribution names and internal dependencies
+for consumers. Never save that projection as the index. `check --workspace-root .
+--adapter python` additionally checks uv workspace membership. The legacy `sync`
+writer is disabled for v2 so a misplaced directory cannot rewrite the policy.
+
+### Migrating a Python repository
+
+1. Keep a version-controlled copy of the v1 index. With the new CLI installed, run
+   `index-toml upgrade --to 2.0.0` at the repository root. This validates the
+   candidate in memory. Existing declared dependencies must agree with manifests.
+2. Review any conflict. Numbered layers need unique prefixes and matching paths.
+   A missing layer path can only be inferred unambiguously from the old package
+   declarations. Reconcile custom allowlists, dependency exceptions, aliases and
+   conflicting orders deliberately. Depth-based orders become fixed declarations.
+   Mixed ecosystems, Cargo and pnpm continue to use v1. Keep v1 when its policies
+   cannot be represented. Update raw consumers to call `IndexFile(path).resolved()`.
+3. Run `index-toml upgrade --to 2.0.0 --write`. The writer rechecks the index
+   under lock and validates the candidate before atomic replacement. Review
+   `git diff -- index.toml`, run `index-toml validate`, then run repository CI.
+   Repeating the upgrade has no effect. Restore the reviewed v1 file to roll back.
+
+For a new Python catalog, declare the layers and start with `packages = []`
+at the top level. Run discovery, then register the expected package paths.
+`index_toml_contracts.loads` and `validate` check document structure without
+filesystem access. Use `load(path)` for full checkout validation.
+
+## Legacy schema versions
+
+An index is UTF-8 TOML with a SemVer `schema_version`, a `layers` array, and a `packages` array. The validator accepts 1.0.0, 1.1.0 and 2.0.0. The initializer writes `1.0.0`.
 
 Schema 1.1.0 adds package groups, optional layer paths, and namespaced metadata on the document, layers, and packages. Layers can select a same-layer dependency policy and dependency-depth ordering. Upgrade previews the version change and preserves the existing index records and comments when applied.
 

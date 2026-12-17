@@ -218,6 +218,10 @@ def test_release_candidate_wheels(request, tmp_path, mixed_workspace, upgrade):
     facade = shutil.which("index-toml", path=str(scripts))
     standalone = shutil.which("index-toml-cli", path=str(scripts))
     assert facade and standalone
+    repository_index = Path(__file__).resolve().parents[1] / "index.toml"
+    for executable in (facade, standalone):
+        run(executable, "--file", repository_index, "validate")
+        run(executable, "--file", repository_index, "resolve")
     if upgrade:
         run(facade, "--file", index.path, "upgrade", "--to", "1.1.0", "--write")
     for command in (facade, standalone):

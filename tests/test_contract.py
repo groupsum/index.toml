@@ -27,8 +27,10 @@ def mixed():
 def test_bundled_schema_and_repository_index():
     Draft202012Validator.check_schema(schema())
     path = Path(__file__).parents[1] / "index.toml"
-    index = load(path)
-    assert index["schema_version"] == "1.1.0"
+    from index_toml import IndexFile
+    assert load(path)["schema_version"] == "2.0.0"
+    index = IndexFile(path).resolved()
+    assert index["schema_version"] == "2.0.0"
     assert [(layer["id"], layer["order"]) for layer in index["layers"]] == [
         ("000-contracts", 0), ("010-core", 10), ("020-adapters", 20), ("060-cli", 60), ("070-facade", 70),
     ]
@@ -57,7 +59,7 @@ def test_rejects_invalid_document(text):
         loads(text)
 
 
-@pytest.mark.parametrize("version", ["1", "1.0", "01.0.0", "1.0.0-rc.1", "1.0.1", "2.0.0"])
+@pytest.mark.parametrize("version", ["1", "1.0", "01.0.0", "1.0.0-rc.1", "1.0.1", "3.0.0"])
 def test_rejects_unsupported_schema_versions(version):
     with pytest.raises(IndexValidationError, match=r"\$\.schema_version"):
         loads(f'schema_version = "{version}"\nlayers = []\npackages = []')
