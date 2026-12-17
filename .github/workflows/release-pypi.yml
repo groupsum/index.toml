@@ -27,9 +27,9 @@ jobs:
     uses: ./.github/workflows/validate.yml
   qualify:
     if: github.event_name == 'workflow_dispatch' && inputs.mode != 'rehearse'
-    uses: cobycloud/actions/.github/workflows/reusable-uv-scoped-release.yml@42de69a4a51e76a35b9daff7428e5aeb93e95849
+    uses: cobycloud/actions/.github/workflows/reusable-uv-scoped-release.yml@015241121574571751a79fbade11437a8c031e34
     with:
-      actions-revision: 42de69a4a51e76a35b9daff7428e5aeb93e95849
+      actions-revision: 015241121574571751a79fbade11437a8c031e34
       release-id: ${{ inputs.release-id }}
       rehearsal: false
   rehearse:
@@ -47,7 +47,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           repository: cobycloud/actions
-          ref: 42de69a4a51e76a35b9daff7428e5aeb93e95849
+          ref: 015241121574571751a79fbade11437a8c031e34
           path: .cobycloud-actions
           persist-credentials: false
       - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78
@@ -78,7 +78,7 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: cobycloud/actions/actions/uv-workspace-pypi-publish@42de69a4a51e76a35b9daff7428e5aeb93e95849
+      - uses: cobycloud/actions/actions/uv-workspace-pypi-publish@015241121574571751a79fbade11437a8c031e34
         with:
           source: ${{ github.sha }}
           project: ${{ matrix.project }}
