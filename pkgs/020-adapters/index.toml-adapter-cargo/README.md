@@ -6,7 +6,7 @@
 <p align="center">Workspace discovery adapter for Cargo</p>
 <p align="center">
 <a href="https://pypi.org/project/index.toml-adapter-cargo/"><img alt="pypi: index.toml-adapter-cargo" src="https://img.shields.io/pypi/v/index.toml-adapter-cargo?labelColor=292421&amp;color=994525"></a>
-<a href="https://github.com/groupsum/index.toml/blob/master/pkgs/020-adapters/index.toml-adapter-cargo/pyproject.toml"><img alt="Source version: 0.3.5" src="https://img.shields.io/static/v1?label=Source%20version&amp;message=0.3.5&amp;labelColor=292421&amp;color=994525"></a>
+<a href="https://github.com/groupsum/index.toml/blob/master/pkgs/020-adapters/index.toml-adapter-cargo/pyproject.toml"><img alt="Source version: 0.4.0" src="https://img.shields.io/static/v1?label=Source%20version&amp;message=0.4.0&amp;labelColor=292421&amp;color=994525"></a>
 <a href="https://github.com/groupsum/index.toml/blob/master/pkgs/020-adapters/index.toml-adapter-cargo/pyproject.toml"><img alt="Python: &gt;=3.10,&lt;3.16" src="https://img.shields.io/static/v1?label=Python&amp;message=%3E%3D3.10%2C%3C3.16&amp;labelColor=292421&amp;color=994525"></a>
 <a href="https://github.com/groupsum/index.toml/blob/master/pkgs/020-adapters/index.toml-adapter-cargo/pyproject.toml"><img alt="Layer: adapters" src="https://img.shields.io/static/v1?label=Layer&amp;message=adapters&amp;labelColor=292421&amp;color=994525"></a>
 <a href="https://github.com/groupsum/index.toml/blob/master/pkgs/020-adapters/index.toml-adapter-cargo/README.md#lifecycle-and-migration"><img alt="Lifecycle: experimental" src="https://img.shields.io/static/v1?label=Lifecycle&amp;message=experimental&amp;labelColor=292421&amp;color=67437E"></a>
@@ -190,7 +190,7 @@ Use workspace paths you trust and review proposed writes before applying them.
 
 ### Compatibility
 
-The Python distributions support CPython 3.10–3.15. The index reader accepts schema 1.0.0 and 1.1.0.
+The Python distributions support CPython 3.10–3.15. The reader supports schemas 1.0.0 and 1.1.0 plus Python layout schema 2.0.0.
 
 ---
 
@@ -275,7 +275,7 @@ The root index owns package membership and layer policy. The SSOT registry owns 
 
 ### Lifecycle and Migration
 
-Preview schema upgrades first. The tool still reads both supported schema versions.
+Preview schema upgrades first. The tool keeps legacy schemas readable.
 
 ---
 

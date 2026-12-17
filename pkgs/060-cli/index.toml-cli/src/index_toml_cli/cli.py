@@ -38,6 +38,8 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser("init")
     commands.add_parser("validate")
     commands.add_parser("show")
+    commands.add_parser("discover", help="report v2 manifest paths and layout differences without writing")
+    commands.add_parser("resolve", help="show the validated catalog including manifest dependencies")
     upgrade = commands.add_parser("upgrade", help="preview a forward schema upgrade")
     upgrade.add_argument("--to", required=True)
     upgrade.add_argument("--write", action="store_true", help="apply the validated upgrade")
@@ -72,6 +74,10 @@ def main(argv: list[str] | None = None) -> int:
             case "validate":
                 index.read()
                 result = {"valid": True}
+            case "resolve":
+                result = index.resolved()
+            case "discover":
+                result = index.discover()
             case "show":
                 result = index.read()
             case "upgrade":

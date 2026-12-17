@@ -6,7 +6,7 @@ from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
 
 import tomlkit
-from index_toml_contracts import IndexValidationError, loads
+from index_toml_contracts import LAYOUT_VERSION, IndexValidationError, loads
 from index_toml_contracts.workspace import (
     WorkspaceAdapter, WorkspaceDependency, WorkspaceDiagnostic, WorkspaceMember, WorkspaceSnapshot,
 )
@@ -40,7 +40,10 @@ class WorkspaceCheck:
 
 def check_workspace(index: IndexFile, root: Path, adapter: WorkspaceAdapter) -> WorkspaceCheck:
     """Read the index and compare it with the selected workspace without writing."""
-    return _compare(index.read(), adapter, adapter.discover(root.resolve()))
+    document = index.resolved()
+    if document["schema_version"] == LAYOUT_VERSION and adapter.name != "python":
+        raise IndexValidationError("Layout v2 requires the Python adapter")
+    return _compare(document, adapter, adapter.discover(root.resolve()))
 
 
 def _compare(document: dict, adapter: WorkspaceAdapter, snapshot: WorkspaceSnapshot) -> WorkspaceCheck:
@@ -109,6 +112,8 @@ def _compare(document: dict, adapter: WorkspaceAdapter, snapshot: WorkspaceSnaps
     ids = {member.path: identifier for identifier, member in matches.items()}
     actual_edges = defaultdict(set)
     for edge in snapshot.dependencies:
+        if document["schema_version"] == LAYOUT_VERSION and edge.category != "runtime":
+            continue
         if edge.source in ids and edge.target in ids:
             actual_edges[ids[edge.source]].add(ids[edge.target])
     selected_ids = {package["id"] for package in packages}
@@ -154,6 +159,8 @@ def sync_workspace(
     original = index.path.read_bytes()
     source = original.decode("utf-8")
     document = loads(source)
+    if document["schema_version"] == LAYOUT_VERSION:
+        raise IndexValidationError("Layout v2 is authoritative. Use check and reconcile paths explicitly.")
     root = root.resolve()
     _validate_dependency_categories(adapter.name, dependency_categories)
 

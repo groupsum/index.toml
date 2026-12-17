@@ -24,7 +24,7 @@ def test_upgrade_preview_and_write(run_index_cli, tmp_path):
     assert index.path.read_bytes() == upgraded
 
 
-@pytest.mark.parametrize("version", ["2.0.0", "1.0"])
+@pytest.mark.parametrize("version", ["3.0.0", "1.0"])
 def test_unsupported_upgrade_preserves_bytes(run_index_cli, tmp_path, version):
     index = IndexFile(tmp_path / "index.toml")
     index.initialize()
