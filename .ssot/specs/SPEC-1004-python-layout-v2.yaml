@@ -1,0 +1,19 @@
+schema_version: "0.8.0"
+kind: "spec"
+id: "spc:1004"
+number: 1004
+slug: "python-layout-v2"
+title: "Python layout schema 2.0.0"
+status: "draft"
+origin: "repo-local"
+decision_date: null
+tags: []
+summary: "Declare numbered layer directories and exact package placement. Infer runtime requirements from project.dependencies. Require lower numeric layers or strictly lower same-layer orders. Preserve declared order and refuse unsafe migrations."
+supersedes: []
+superseded_by: []
+status_notes: []
+references: []
+body: |-
+  Declare numbered layer directories and exact package placement. Infer runtime requirements from project.dependencies. Require lower numeric layers or strictly lower same-layer orders. Preserve declared order and refuse unsafe migrations.
+spec_kind: "local-policy"
+adr_ids: []
