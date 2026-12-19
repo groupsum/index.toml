@@ -12,6 +12,14 @@ on:
 permissions:
   contents: read
 
+# The calling workflow owns cancellation when this workflow runs as a reusable check.
+concurrency:
+  group: >-
+    ${{ github.event_name == 'pull_request' && github.run_attempt == 1 && contains(github.workflow_ref, '/.github/workflows/validate.yml@') &&
+      format('pr-validate.yml-{0}', github.event.pull_request.number) ||
+      format('run-validate.yml-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.run_attempt == 1 && contains(github.workflow_ref, '/.github/workflows/validate.yml@') }}
+
 jobs:
   workspace:
     name: Workspace pytest (Python ${{ matrix.python }})
