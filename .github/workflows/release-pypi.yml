@@ -17,6 +17,7 @@ on:
         type: string
 permissions:
   contents: read
+# PR rehearsals may supersede each other. Keep real releases on the existing per-ref lock.
 concurrency:
   group: >-
     ${{ github.event_name == 'pull_request' && github.run_attempt == 1 &&

@@ -12,6 +12,7 @@ on:
 permissions:
   contents: read
 
+# The calling workflow owns cancellation when this workflow runs as a reusable check.
 concurrency:
   group: >-
     ${{ github.event_name == 'pull_request' && github.run_attempt == 1 && contains(github.workflow_ref, '/.github/workflows/validate.yml@') &&
