@@ -18,8 +18,11 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: scoped-pypi-${{ github.ref }}
-  cancel-in-progress: false
+  group: >-
+    ${{ github.event_name == 'pull_request' && github.run_attempt == 1 &&
+      format('pr-release-pypi.yml-{0}', github.event.pull_request.number) ||
+      github.event_name == 'pull_request' && format('retry-release-pypi.yml-{0}', github.run_id) || format('scoped-pypi-{0}', github.ref) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.run_attempt == 1 }}
 env:
   SOURCE_DATE_EPOCH: "1580601600"
 jobs:
