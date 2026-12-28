@@ -1,11 +1,13 @@
 """The index declares placement and local precedence. Manifests declare edges."""
 
 import json
+import shutil
 from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 from index_toml import IndexFile, IndexValidationError, load, loads
+from index_toml_adapter_python import PythonWorkspaceAdapter
 from index_toml_contracts import schema
 from jsonschema import Draft202012Validator
 
@@ -75,6 +77,40 @@ role = "consumer"
     manifest(tmp_path, "pkgs/40-services/group/b", "b", ["A.Base>=1", "foreign"])
     manifest(tmp_path, "pkgs/40-services/c", "c", ["b[extra]; python_version < '3.0'"])
     return index
+
+
+def test_python_layout_example(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, run_index_cli: Callable
+) -> None:
+    repository = Path(__file__).resolve().parents[1]
+    example = Path("examples/python-layout-v2")
+    workspace = tmp_path / example.name
+    shutil.copytree(repository / example, workspace)
+    monkeypatch.chdir(workspace)
+    index = Path("index.toml")
+
+    result = run_index_cli(index, "validate")
+    assert result.returncode == 0, result.stderr
+
+    result = run_index_cli(index, "discover")
+    assert result.returncode == 0, result.stderr
+    discovery = json.loads(result.stdout)
+    assert set(discovery["discovered"]) == {"pkgs/10-base/demo-base", "pkgs/20-app/demo-app"}
+    assert discovery["missing"] == discovery["unregistered"] == []
+
+    result = run_index_cli(index, "resolve")
+    assert result.returncode == 0, result.stderr
+    assert {row["id"]: row["dependencies"] for row in json.loads(result.stdout)["packages"]} == {
+        "demo-app": ["demo-base"],
+        "demo-base": [],
+    }
+
+    result = run_index_cli(index, "check", "--workspace-root", ".", "--adapter", "python")
+    assert result.returncode == 0, result.stderr + result.stdout
+
+    inventory = PythonWorkspaceAdapter().discover(repository)
+    assert not inventory.diagnostics
+    assert all(not Path(member.path).is_relative_to(example) for member in inventory.members)
 
 
 def test_upgrade_and_resolve(layout: IndexFile, run_index_cli: Callable) -> None:

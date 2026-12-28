@@ -86,7 +86,7 @@ ref = "master"
 package_path = "."
 license_file = "LICENSE"
 notice_file = "NOTICE"
-exclude = ["tests/fixtures"]
+exclude = ["examples/python-layout-v2", "tests/fixtures"]
 
 [tool.readme_standards.statuses.readme]
 label = "CI gate"

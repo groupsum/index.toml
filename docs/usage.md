@@ -12,6 +12,10 @@ All seven distributions support CPython 3.10 through 3.15.
 
 ## Python layout contract 2.0.0
 
+The [runnable Python workspace](../examples/python-layout-v2/README.md) shows
+how to validate two layers and see the error for a dependency that points back
+up the stack.
+
 Place `index.toml` in the repository root. Declare each numbered layer directory and
 the exact expected directory for each distribution. A package can be nested under
 its layer. All layer paths share a parent. The numeric prefix on the layer ID
