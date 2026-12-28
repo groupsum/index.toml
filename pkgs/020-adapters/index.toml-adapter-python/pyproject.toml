@@ -4,7 +4,7 @@ license = "Apache-2.0"
 readme = "README.md"
 license-files = ["LICENSE", "NOTICE"]
 name = "index.toml-adapter-python"
-version = "0.4.0"
+version = "0.4.1"
 description = "Workspace discovery adapter for Python"
 requires-python = ">=3.10,<3.16"
 keywords = [
