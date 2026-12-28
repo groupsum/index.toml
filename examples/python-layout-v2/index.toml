@@ -1,0 +1,23 @@
+schema_version = "2.0.0"
+
+[[layers]]
+id = "10-base"
+path = "pkgs/10-base"
+
+[[layers]]
+id = "20-app"
+path = "pkgs/20-app"
+
+[[packages]]
+id = "demo-base"
+layer = "10-base"
+order = 0
+path = "pkgs/10-base/demo-base"
+ecosystem = "pypi"
+
+[[packages]]
+id = "demo-app"
+layer = "20-app"
+order = 0
+path = "pkgs/20-app/demo-app"
+ecosystem = "pypi"
