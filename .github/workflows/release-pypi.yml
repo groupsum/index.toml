@@ -26,6 +26,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' && github.run_attempt == 1 }}
 env:
   SOURCE_DATE_EPOCH: "1580601600"
+# setup-uv v7.6.0 otherwise reads the workspace directory as TOML during cache discovery.
 jobs:
   ci:
     uses: ./.github/workflows/validate.yml
@@ -57,6 +58,7 @@ jobs:
       - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78
         with:
           version: "0.13.6"
+          cache-local-path: ${{ runner.temp }}/setup-uv-cache
           enable-cache: false
       - name: Qualify and rehearse exact candidate artifacts
         run: |
@@ -100,6 +102,7 @@ jobs:
       - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78
         with:
           version: "0.13.6"
+          cache-local-path: ${{ runner.temp }}/setup-uv-cache
       - name: Exercise the published facade CLI
         run: |
           version=$(uv run --locked --python 3.14 python tools/pypi_release.py version --name index-toml)
