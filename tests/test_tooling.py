@@ -191,3 +191,29 @@ def test_help_names_the_invoked_command(
         command(["--help"])
     assert exit_info.value.code == 0
     assert capsys.readouterr().out.startswith(f"usage: {name} ")
+
+
+@pytest.mark.parametrize(
+    ("args", "descriptions"),
+    [
+        ([], ("init create", "validate check", "show print", "layer manage", "package manage")),
+        (["layer"], ("list show all layers", "get show", "add create", "update change", "delete remove")),
+        (["package"], ("list show all packages", "get show", "add create", "update change", "delete remove")),
+        (["package", "add"], ("package ID", "JSON object", "layer and path", "ecosystem")),
+        (["package", "list"], ("filter by layer ID",)),
+        (["layer", "add"], ("layer ID", "order for v1", "path for v2")),
+        (["layer", "update"], ("JSON object", "null")),
+        (["upgrade"], ("target schema version", "preview")),
+        (["check"], ("workspace directory", "manifest format", "report format")),
+        (["sync"], ("workspace directory", "dependency category", "Repeat", "all categories", "preview")),
+    ],
+)
+def test_help_describes_commands_and_arguments(
+    args: list[str], descriptions: tuple[str, ...], capsys: pytest.CaptureFixture[str]
+) -> None:
+    with pytest.raises(SystemExit) as exit_info:
+        main([*args, "--help"])
+    assert exit_info.value.code == 0
+    output = " ".join(capsys.readouterr().out.split())
+    for description in descriptions:
+        assert description in output

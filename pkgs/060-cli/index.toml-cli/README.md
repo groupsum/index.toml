@@ -112,6 +112,9 @@ The command or assertion in the quick-start example completes successfully.
 
 ### Common Workflows
 
+Run `index-toml-cli package add --help` to see which fields the JSON object needs.
+Use `index-toml-cli sync --help` to review workspace options and how to apply a preview.
+
 <!-- readme-standards:begin example.usage -->
 Source: [examples/usage.py](https://github.com/groupsum/index.toml/blob/master/pkgs/060-cli/index.toml-cli/examples/usage.py).
 

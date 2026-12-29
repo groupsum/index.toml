@@ -45,34 +45,53 @@ def main(argv: list[str] | None = None, *, prog: str = "index-toml-cli") -> int:
     )
     parser.add_argument("--file", help="index path (defaults to ./index.toml or the legacy pkgs/index.toml)")
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("init")
-    commands.add_parser("validate")
-    commands.add_parser("show")
+    commands.add_parser("init", help="create an empty v1 index at an unused path")
+    commands.add_parser("validate", help="check the index for errors")
+    commands.add_parser("show", help="print the authored index as JSON")
     commands.add_parser("discover", help="report v2 manifest paths and layout differences without writing")
     commands.add_parser("resolve", help="show the validated catalog including manifest dependencies")
     upgrade = commands.add_parser("upgrade", help="preview a forward schema upgrade")
-    upgrade.add_argument("--to", required=True)
-    upgrade.add_argument("--write", action="store_true", help="apply the validated upgrade")
+    upgrade.add_argument("--to", required=True, help="target schema version (e.g. 1.1.0)")
+    upgrade.add_argument("--write", action="store_true", help="apply the upgrade (preview only by default)")
     check = commands.add_parser("check", help="compare the index with workspace manifests")
-    check.add_argument("--workspace-root", required=True, type=Path)
-    check.add_argument("--adapter", required=True, choices=sorted(ADAPTERS))
-    check.add_argument("--format", choices=("text", "json"), default="text")
-    sync = commands.add_parser("sync", help="preview updates to existing workspace records")
-    sync.add_argument("--workspace-root", required=True, type=Path)
-    sync.add_argument("--adapter", required=True, choices=sorted(ADAPTERS))
-    sync.add_argument("--format", choices=("text", "json"), default="text")
-    sync.add_argument("--dependency-category", action="append", metavar="CATEGORY")
-    sync.add_argument("--write", action="store_true")
+    sync = commands.add_parser("sync", help="preview updates to existing v1 package records")
+    for command in (check, sync):
+        command.add_argument("--workspace-root", required=True, type=Path,
+                             help="workspace directory to scan for manifests")
+        command.add_argument("--adapter", required=True, choices=sorted(ADAPTERS),
+                             help="select the workspace manifest format")
+        command.add_argument("--format", choices=("text", "json"), default="text",
+                             help="report format (defaults to text)")
+    sync.add_argument(
+        "--dependency-category", action="append", metavar="CATEGORY",
+        help="include a dependency category from the adapter (e.g. runtime for Python). "
+             "Repeat to include more. Omit to include all categories.",
+    )
+    sync.add_argument("--write", action="store_true",
+                      help="apply validated changes to the index (preview only by default)")
     for kind in ("layer", "package"):
-        actions = commands.add_parser(kind).add_subparsers(dest="action", required=True)
-        listing = actions.add_parser("list")
+        group = commands.add_parser(kind, help=f"manage {kind}s in the index")
+        actions = group.add_subparsers(dest="action", required=True)
+        listing = actions.add_parser("list", help=f"show all {kind}s in order")
         if kind == "package":
-            listing.add_argument("--layer")
-        for action in ("get", "add", "update", "delete"):
-            command = actions.add_parser(action)
-            command.add_argument("id")
+            listing.add_argument("--layer", help="filter by layer ID")
+            fields = "layer and path (order defaults to 0). For v2, also set ecosystem to pypi."
+        else:
+            fields = "order for v1 or path for v2"
+        for action, description in (
+            ("get", f"show one {kind} by ID"),
+            ("add", f"create a new {kind}"),
+            ("update", f"change fields of an existing {kind}"),
+            ("delete", f"remove a {kind} from the index"),
+        ):
+            command = actions.add_parser(action, help=description)
+            command.add_argument("id", help=f"{kind} ID")
             if action in ("add", "update"):
-                command.add_argument("fields", type=_object, metavar="JSON")
+                command.add_argument(
+                    "fields", type=_object, metavar="JSON",
+                    help=f"JSON object with {fields}" if action == "add"
+                    else "JSON object of fields to change (null removes an optional field)",
+                )
 
     options = parser.parse_args(argv)
     index = IndexFile(options.file)
