@@ -10,6 +10,34 @@ Use one lowercase `index.toml` to describe a repository's package layers, their 
 
 All seven distributions support CPython 3.10 through 3.15.
 
+## Schema compatibility and command support
+
+Choose between the legacy mixed-ecosystem schemas (`1.0.0` and `1.1.0`) and the Python layout contract (`2.0.0`) using the tables below. For step-by-step v2 conversion instructions, see [Migrating a Python repository](#migrating-a-python-repository).
+
+### Schema comparison
+
+| Aspect | `1.0.0` (legacy) | `1.1.0` (legacy) | `2.0.0` (Python layout) |
+| --- | --- | --- | --- |
+| Ecosystem support | Any ecosystem (`ecosystem` optional; supports mixed PyPI, Cargo, pnpm, private) | Any ecosystem (`ecosystem` optional; supports mixed PyPI, Cargo, pnpm, private) | Python only (`ecosystem = "pypi"` required on every package, backed by `pyproject.toml`) |
+| Layer ordering | Explicit unique nonnegative integer `order` per layer; optional `allowed_dependency_layers`; same-layer deps require lower `order` unless listed in `dependency_exceptions` | Explicit unique nonnegative integer `order` per layer; adds optional layer `path`, `same_layer_dependencies` (`ordered`, `allowed`, `forbidden`), `order_strategy` (`explicit`, `dependency_depth`), `groups`, and namespaced `metadata` | Derived from unique numeric prefix on layer `id` matching directory name under one shared parent (explicit layer `order` disallowed); strictly lower `(layer number, package order)` with no `allowed_dependency_layers` or `dependency_exceptions` |
+| Source of dependency declarations | Declared in `index.toml` (`packages[].dependencies`, optional `dependency_exceptions`) | Declared in `index.toml` (`packages[].dependencies`, optional `dependency_exceptions`) | Read from static `project.dependencies` in each package's `pyproject.toml` (`packages[].dependencies` disallowed; dynamic, optional, and dev dependencies excluded) |
+| Bundled JSON Schema | [`index-v1.schema.json`](../pkgs/000-contracts/index.toml-contracts/src/index_toml_contracts/index-v1.schema.json) | [`index-v1.1.schema.json`](../pkgs/000-contracts/index.toml-contracts/src/index_toml_contracts/index-v1.1.schema.json) | [`index-v2.schema.json`](../pkgs/000-contracts/index.toml-contracts/src/index_toml_contracts/index-v2.schema.json) |
+
+### Command support
+
+| Command | `1.0.0` | `1.1.0` | `2.0.0` |
+| --- | --- | --- | --- |
+| `discover` | Unsupported (requires `2.0.0`) | Unsupported (requires `2.0.0`) | Read-only; scans under the shared layer parent for `discovered`, `missing`, and `unregistered` `pyproject.toml` paths (skips caches, build dirs, symlinks, and workspace root) |
+| `resolve` | Read-only; validates and returns the authored document unchanged | Read-only; validates and returns the authored document unchanged | Read-only; validates against `pyproject.toml` manifests and adds derived layer `order`, package `name`, and internal runtime `dependencies` (do not write back as `index.toml`) |
+| `check` | Read-only; supports `--adapter python`, `cargo`, and `pnpm` | Read-only; supports `--adapter python`, `cargo`, and `pnpm` | Read-only; `--adapter python` only (`cargo` and `pnpm` rejected); compares resolved `runtime` edges and uv workspace membership |
+| `sync` | Preview by default; `--write` updates `path` and `dependencies` only for `python`, `cargo`, or `pnpm` (additions, removals, and identity/ambiguity drift are blockers) | Preview by default; same adapter and write limits as `1.0.0`, plus recalculates `order` for layers using `order_strategy = "dependency_depth"` | Unsupported (disabled for both preview and `--write`; use `check` and edit `index.toml` explicitly) |
+
+### Initialization, legacy retention, and upgrades
+
+- **`init` writes `1.0.0`:** `index-toml init` creates an empty `1.0.0` index (`layers = []`, `packages = []`). For a new Python layout catalog, set `schema_version = "2.0.0"`, declare your numbered layers with `packages = []`, and run `index-toml discover` before registering packages.
+- **When to keep a legacy index (`1.0.0` or `1.1.0`):** Keep v1 for mixed-ecosystem, Cargo, or pnpm workspaces; when you rely on `allowed_dependency_layers`, `dependency_exceptions`, non-`ordered` `same_layer_dependencies`, dynamic dependencies, or layers without matching numeric prefixes under a single root; or when you want `sync --write` to update `index.toml` from manifests.
+- **Supported forward upgrades:** `index-toml upgrade --to <version>` previews changes by default and applies them atomically with `--write`. Supported forward paths are `1.0.0` -> `1.1.0`, `1.0.0` -> `2.0.0`, and `1.1.0` -> `2.0.0`. Repeating an upgrade to the current version is a no-op; downgrades are not supported. See [Migrating a Python repository](#migrating-a-python-repository) for the v2 migration checklist.
+
 ## Python layout contract 2.0.0
 
 Place `index.toml` in the repository root. Declare each numbered layer directory and
